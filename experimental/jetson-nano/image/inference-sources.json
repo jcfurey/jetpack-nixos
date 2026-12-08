@@ -1,0 +1,72 @@
+{
+  "libcublas-11-4": {
+    "sha256": "53de2203b45dc2e47472c9a48e2dd6c5d11b78a9ee94a1d8e5707e11feffe703",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/libc/libcublas/libcublas-11-4_11.6.6.84-1_arm64.deb",
+    "version": "11.6.6.84-1"
+  },
+  "libcublas-dev-11-4": {
+    "sha256": "8db159ef73ccaa926f327d324704dcea157d734e0a70c3df0e12d6367ca2d48a",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/libc/libcublas/libcublas-dev-11-4_11.6.6.84-1_arm64.deb",
+    "version": "11.6.6.84-1"
+  },
+  "libcudla-11-4": {
+    "sha256": "2134a55a748364c3239e2003b46bf9b14893c6cd5f25c7c93d8f8beb312adf5c",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/libc/libcudla/libcudla-11-4_11.4.298-1_arm64.deb",
+    "version": "11.4.298-1"
+  },
+  "libcudnn8": {
+    "sha256": "4a679b9676d4d1bfd2d7a3572eefc916706219ad006e38a8fd2377067fd635ee",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/c/cudnn/libcudnn8_8.6.0.166-1+cuda11.4_arm64.deb",
+    "version": "8.6.0.166-1+cuda11.4"
+  },
+  "libcudnn8-dev": {
+    "sha256": "f23632cb15ba1db209811086b5c31207d2da49478402422b9d9aaa9fe9dc0512",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/c/cudnn/libcudnn8-dev_8.6.0.166-1+cuda11.4_arm64.deb",
+    "version": "8.6.0.166-1+cuda11.4"
+  },
+  "libnvinfer-bin": {
+    "sha256": "b73224d8eb9675e7d616ee5c47ffa1c01501734ca326f599d42de61f2ea5d2d2",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/t/tensorrt/libnvinfer-bin_8.5.2-1+cuda11.4_arm64.deb",
+    "version": "8.5.2-1+cuda11.4"
+  },
+  "libnvinfer-dev": {
+    "sha256": "14ebffd144def765fdb3560c342984a9266761f3dbe7b3f8034f0fae7908360b",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/t/tensorrt/libnvinfer-dev_8.5.2-1+cuda11.4_arm64.deb",
+    "version": "8.5.2-1+cuda11.4"
+  },
+  "libnvinfer-plugin-dev": {
+    "sha256": "102d6af3c5d61983719985c7993f0d661f2da5c3e1217e61d56716ae690ed868",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/t/tensorrt/libnvinfer-plugin-dev_8.5.2-1+cuda11.4_arm64.deb",
+    "version": "8.5.2-1+cuda11.4"
+  },
+  "libnvinfer-plugin8": {
+    "sha256": "3026cff562d367e35ad25f7d1dde555eea63283317784baa03dd23ef96616db1",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/t/tensorrt/libnvinfer-plugin8_8.5.2-1+cuda11.4_arm64.deb",
+    "version": "8.5.2-1+cuda11.4"
+  },
+  "libnvinfer8": {
+    "sha256": "55012013528106fca0fb0fd3dbf73a54b8e441567fe7144d1523e5609f036c31",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/t/tensorrt/libnvinfer8_8.5.2-1+cuda11.4_arm64.deb",
+    "version": "8.5.2-1+cuda11.4"
+  },
+  "libnvonnxparsers-dev": {
+    "sha256": "73c303e0196be808aa61c0902d2e4168c6a5e728f06749dddc3a313df0bb732d",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/t/tensorrt/libnvonnxparsers-dev_8.5.2-1+cuda11.4_arm64.deb",
+    "version": "8.5.2-1+cuda11.4"
+  },
+  "libnvonnxparsers8": {
+    "sha256": "7cd2c461c0ef020853c4df618d0e57ca33bb889d019a691696dba293ac11bbc8",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/t/tensorrt/libnvonnxparsers8_8.5.2-1+cuda11.4_arm64.deb",
+    "version": "8.5.2-1+cuda11.4"
+  },
+  "libnvparsers-dev": {
+    "sha256": "8d19d9cab1460564437c1d0e9b8a4f9a5ae93d949935a6cbbed0df6b6dafcd29",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/t/tensorrt/libnvparsers-dev_8.5.2-1+cuda11.4_arm64.deb",
+    "version": "8.5.2-1+cuda11.4"
+  },
+  "libnvparsers8": {
+    "sha256": "5ef03cac6744145037eb6ea00b63eaf4d99a04c41800fc5d76252d55bcc09801",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/t/tensorrt/libnvparsers8_8.5.2-1+cuda11.4_arm64.deb",
+    "version": "8.5.2-1+cuda11.4"
+  }
+}

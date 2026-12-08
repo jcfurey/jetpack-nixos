@@ -1,0 +1,18 @@
+# Local deployment inputs (never publish credentials or generated binaries).
+/image/console-password.hash
+/image/nano-port.pub
+/image/kernel-bundle/
+/image/result*
+/port/result*
+/artifacts/
+/.tools/
+*.nar
+*.nar.gz
+*.deb
+*.ext4
+*.img
+*.img.xz
+*.tar.gz
+*.log
+__pycache__/
+*.pyc

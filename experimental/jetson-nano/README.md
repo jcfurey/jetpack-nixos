@@ -1,0 +1,32 @@
+# Experimental Jetson Nano P3450 B01 port
+
+This is a stand-alone bring-up for the **original Jetson Nano 4 GB developer kit** (P3450, module P3448-0000, carrier P3449 B01 with two CSI connectors, Tegra210 / Maxwell SM 5.3). It is not the Orin Nano, and it is not supported by NVIDIA's official JetPack 5 BSP. This branch does not modify upstream's Xavier, Orin or Thor packages, or register T210 as a supported board in the upstream modules yet.
+
+The port pairs the reference project's patched R35.6.0 downstream Linux 5.10.216 kernel and R35.6.5 compute userspace with the existing R32.7.6 (JetPack 4.6.6) boot firmware and board firmware. NixOS 26.05 is pinned independently of the legacy GCC 11 toolchain needed by CUDA 11.4.
+
+## Status
+
+Validated on physical P3450 B01 hardware, including a full reboot of the installed generation:
+
+| Milestone | Status |
+|---|---|
+| Cross-built kernel, modules and B01 device tree | PASS |
+| Headless NixOS, extlinux, USB ECM networking and SSH | PASS |
+| CUDA 11.4 driver and runtime, NVRTC and native nvcc | PASS |
+| cuBLAS 11.6.6, cuDNN 8.6 and C++ inference SDK | PASS |
+| TensorRT 8.5.2 ONNX engine build, inference and serialized engine reload | PASS |
+| EGL, OpenGL, Vulkan, hardware video codecs, CSI | Not yet ported/validated |
+| Full integration into upstream jetpack-nixos modules | Pending |
+
+The final tested NixOS generation was generation 5; previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
+
+## Layout
+
+- [port/](port/README.md): pinned cross-build recipe for the kernel, 1,101 in-tree modules and both reference B01 device trees.
+- [image/](image/README.md): NixOS root filesystem flake, legacy ext4 image assembly, board firmware, CUDA and inference packages, and executable correctness tests.
+
+This is a source-only checkpoint. Compile the kernel bundle locally, supply your own SSH public key and console password hash, and let Nix fetch the pinned NVIDIA packages. No proprietary binaries, kernel build artifacts, boot images, device credentials, or machine-local logs are distributed in this branch. The exact patch series is fetched from its pinned source and is not vendored.
+
+**Experimental only.** The legacy kernel and proprietary userspace require ongoing security maintenance. Do not run upstream's Xavier/Orin UEFI flashing scripts on this board. This work uses the stock Nano firmware and has not written QSPI, eFuses or firmware settings.
+
+Credit: [igsova/jetson-nano-ubuntu-26](https://github.com/igsova/jetson-nano-ubuntu-26), whose JetPack 5 kernel port and test recipes made this bring-up possible. Source revisions, NAR hashes and license notices are preserved in the respective flakes. NVIDIA downloads remain subject to their vendor licenses.

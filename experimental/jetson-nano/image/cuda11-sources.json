@@ -1,0 +1,52 @@
+{
+  "cuda-cccl-11-4": {
+    "sha256": "1306a4ca4f83024bd3d02f24a2c911f69dd02c2ff6b6ef386a527e5bd717ff01",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/c/cuda-thrust/cuda-cccl-11-4_11.4.298-1_arm64.deb",
+    "version": "11.4.298-1"
+  },
+  "cuda-cudart-11-4": {
+    "sha256": "488274208dc7bc2c0b0c803277926510b5e586ecc2b239a695978158da191ccd",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/c/cuda-cudart/cuda-cudart-11-4_11.4.298-1_arm64.deb",
+    "version": "11.4.298-1"
+  },
+  "cuda-cudart-dev-11-4": {
+    "sha256": "fbeb7d4ea372feaeaed88780490981cd239ae3a3fcf63bc83d87a7288902b9ba",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/c/cuda-cudart/cuda-cudart-dev-11-4_11.4.298-1_arm64.deb",
+    "version": "11.4.298-1"
+  },
+  "cuda-driver-dev-11-4": {
+    "sha256": "8366c37ee1088cc27cb48b572de612bb2f1df5a4598c7b59a6a0aeebc0c8bede",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/c/cuda-cudart/cuda-driver-dev-11-4_11.4.298-1_arm64.deb",
+    "version": "11.4.298-1"
+  },
+  "cuda-nvcc-11-4": {
+    "sha256": "17899cc7c04d3766f768c5a41094d09c393043165efe86732ee09ea4f83479cc",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/c/cuda-nvcc/cuda-nvcc-11-4_11.4.315-1_arm64.deb",
+    "version": "11.4.315-1"
+  },
+  "cuda-nvrtc-11-4": {
+    "sha256": "f0e4150e89624d85dc6aaaec09fad97e36d285212f6765b24db9e69b85c2f0b0",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/c/cuda-nvrtc/cuda-nvrtc-11-4_11.4.300-1_arm64.deb",
+    "version": "11.4.300-1"
+  },
+  "cuda-nvrtc-dev-11-4": {
+    "sha256": "204caec1733d39008af5840e22c4e620aff5ee44ecb329fab5b57d6eeea9e06a",
+    "url": "https://repo.download.nvidia.com/jetson/common/pool/main/c/cuda-nvrtc/cuda-nvrtc-dev-11-4_11.4.300-1_arm64.deb",
+    "version": "11.4.300-1"
+  },
+  "nvidia-l4t-3d-core": {
+    "sha256": "6363a6e3df0b6efed9450d262c358198311905b7b1c2293b2f62ff3982a956bd",
+    "url": "https://repo.download.nvidia.com/jetson/t194/pool/main/n/nvidia-l4t-3d-core/nvidia-l4t-3d-core_35.6.5-20260701022834_arm64.deb",
+    "version": "35.6.5-20260701022834"
+  },
+  "nvidia-l4t-core": {
+    "sha256": "da40db27fa65d0b2820e84294219ceecb5bd6da04d9d5336fde665cbfe488c36",
+    "url": "https://repo.download.nvidia.com/jetson/t194/pool/main/n/nvidia-l4t-core/nvidia-l4t-core_35.6.5-20260701022834_arm64.deb",
+    "version": "35.6.5-20260701022834"
+  },
+  "nvidia-l4t-cuda": {
+    "sha256": "4a4ec338db49224f1dc8c4256a11118d2de3a73c0d5242846bc34ac94fab72d4",
+    "url": "https://repo.download.nvidia.com/jetson/t194/pool/main/n/nvidia-l4t-cuda/nvidia-l4t-cuda_35.6.5-20260701022834_arm64.deb",
+    "version": "35.6.5-20260701022834"
+  }
+}

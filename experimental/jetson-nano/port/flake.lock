@@ -1,0 +1,81 @@
+{
+  "nodes": {
+    "nano-reference": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796168524,
+        "narHash": "sha256-DWAqQGFl2i74g8/7nc5H3xsS0lPDMQ8fYTBd4eL6DhE=",
+        "owner": "igsova",
+        "repo": "jetson-nano-ubuntu-26",
+        "rev": "e51e51d46539201fbbadadf9a18317914ddd0081",
+        "type": "github"
+      },
+      "original": {
+        "owner": "igsova",
+        "repo": "jetson-nano-ubuntu-26",
+        "rev": "e51e51d46539201fbbadadf9a18317914ddd0081",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1782535326,
+        "narHash": "sha256-ZeRxu4yn6shd3SNF5ZUQb4r7BaVo1zBKMjRhfoNSBmw=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "714a5f8c4ead6b31148d829288440ed033ccc041",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "714a5f8c4ead6b31148d829288440ed033ccc041",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nano-reference": "nano-reference",
+        "nixpkgs": "nixpkgs",
+        "tegra-kernel": "tegra-kernel",
+        "tegra-r32": "tegra-r32"
+      }
+    },
+    "tegra-kernel": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1725707928,
+        "narHash": "sha256-YCOEGQ943EbrApdVFKs+l+g2XWZ8TvdqRxcK8F9ebo8=",
+        "owner": "OE4T",
+        "repo": "linux-tegra-5.10",
+        "rev": "4bce4d148ef3ff159ab55c127d8761aeaac5cc28",
+        "type": "github"
+      },
+      "original": {
+        "owner": "OE4T",
+        "repo": "linux-tegra-5.10",
+        "rev": "4bce4d148ef3ff159ab55c127d8761aeaac5cc28",
+        "type": "github"
+      }
+    },
+    "tegra-r32": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1762351320,
+        "narHash": "sha256-YW7k8tgyMVAaQRMh4PwpsaexrsAUuz30bVC42mdM0v4=",
+        "owner": "OE4T",
+        "repo": "linux-tegra-4.9",
+        "rev": "6944a5ce1dae5947ff24ada6b6592d9e3062d38c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "OE4T",
+        "repo": "linux-tegra-4.9",
+        "rev": "6944a5ce1dae5947ff24ada6b6592d9e3062d38c",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
