@@ -10,7 +10,7 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 
 | Milestone | Status |
 |---|---|
-| Cross-built kernel, modules and B01 device tree | PASS |
+| Cross-built kernel, modules and B01 device tree | PASS (Nix source build also passes static checks) |
 | Headless NixOS, extlinux, USB ECM networking and SSH | PASS |
 | CUDA 11.4 driver and runtime, NVRTC and native nvcc | PASS |
 | cuBLAS 11.6.6, cuDNN 8.6 and C++ inference SDK | PASS |
@@ -25,14 +25,17 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | HDMI DPMS blank/wake | PASS (short greeter cycle) |
 | Wayland, physical CSI sensors / Bayer / ISP | Not yet validated |
 | Main jetpack-nixos module/backend selection | Integrated and boot-tested (generation 11); headless hardware regression PASS; optional variants built/staged |
+| Automatic source-built kernel and matching T210 TPG | Built; 1,101 signatures verified; boot acceptance follows |
 
 Electrical protection alarms were observed with host-USB power. After switching to regulated 5 V barrel power, the desktop closure transfer, activation, HDMI greeter and short DPMS cycle recorded no OC alarms. This is not a sustained load guarantee. The integrated main-module baseline is now boot-tested and the default generation is 11, with the known-good standalone generation 7 retained for rollback. The separate earlier sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
 
 ## Main module entrypoint
 
 The original Nano now selects a dedicated backend through the root flake's
-`nixosModules.default`: set `hardware.nvidia-jetpack.som = "nano"` and supply
-the checked kernel bundle with `nano.kernelBundle`. The optional
+`nixosModules.default`: set `hardware.nvidia-jetpack.som = "nano"`. Nix builds
+the pinned kernel source automatically; `nano.kernelBundle` is now an
+optional checked override. The optional matching sensorless TPG module is
+produced in the same source build. The optional
 `nano.desktop.enable`, `nano.usbGadget.enable`, and
 `nano.sensorlessCamera` options reuse the independently tested recipes in
 this directory. See the [main module configuration example](../../README.md#original-jetson-nano-experimental).
@@ -40,7 +43,7 @@ The separate image flake remains available for baseline/fallback builds.
 
 ## Layout
 
-- [port/](port/README.md): pinned cross-build recipe for the kernel, 1,101 in-tree modules and both reference B01 device trees.
+- [port/](port/README.md): pinned source build for the kernel, in-tree modules, both reference B01 device trees and matching optional TPG module.
 - [image/](image/README.md): NixOS root filesystem flake, legacy ext4 image assembly, board firmware, CUDA, inference, graphics and multimedia packages, and executable correctness tests.
 
 This is a source-only checkpoint. Compile the kernel bundle locally, supply your own SSH public key and console password hash, and let Nix fetch the pinned NVIDIA packages. No proprietary binaries, kernel build artifacts, boot images, device credentials, or machine-local logs are distributed in this branch. The exact patch series is fetched from its pinned source and is not vendored.

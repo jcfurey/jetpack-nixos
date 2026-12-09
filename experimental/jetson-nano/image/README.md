@@ -1,6 +1,6 @@
 # P3450 B01 headless NixOS image and compute packages
 
-The root flake now also exposes this backend through [the main original Nano module](../../../README.md#original-jetson-nano-experimental), with an explicit kernel bundle and optional `nixosModules.nanoSDImage` rootfs builder. The standalone image flake below remains a reproduction/fallback route.
+The root flake now also exposes this backend through [the main original Nano module](../../../README.md#original-jetson-nano-experimental), with an automatic pinned source-built kernel (or explicit checked override) and optional `nixosModules.nanoSDImage` rootfs builder. The standalone image flake below remains a reproduction/fallback route.
 
 This flake packages the tested kernel bundle, NVIDIA R32.7.6 firmware, R35.6.5 compute and headless graphics driver, CUDA 11.4 development toolkit, cuBLAS 11.6.6.84, cuDNN 8.6.0.166 and TensorRT 8.5.2. It was built with Nixpkgs revision `714a5f8c4ead6b31148d829288440ed033ccc041`; nvcc uses GCC 11.5 from historical Nixpkgs `50ab793786d9de88ee30ec4e4c24fb4236fc2674` rewrapped with the current libc and binutils.
 

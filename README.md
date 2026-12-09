@@ -28,7 +28,7 @@ The original Jetson Nano, TX2 and TX1 were dropped from NVIDIA's official JetPac
 
 **Only the 4 GB P3448-0000 SD module on the P3449 B01 devkit (P3450) is validated.** Do not follow the UEFI flashing or installer ISO instructions below for this board. Keep the existing stock R32.7.6 firmware and stock SD GPT layout. No firmware, capsule update, fusing, OP-TEE or generic JetPack flashing output is enabled for the Nano.
 
-Build the checked kernel bundle using the [pinned Nano kernel recipe](experimental/jetson-nano/port/README.md), then supply it to the main module. For example, in your own NixOS flake, use this fork as an input and follow its Nixpkgs:
+The main module builds the kernel automatically from the [pinned Nano source recipe](experimental/jetson-nano/port/README.md). For example, in your own NixOS flake, use this fork as an input and follow its Nixpkgs:
 
 ```nix
 {
@@ -48,15 +48,15 @@ Build the checked kernel bundle using the [pinned Nano kernel recipe](experiment
             carrierBoard = "devkit";
             majorVersion = "5"; # experimental R35 compatibility backend
             nano = {
-              kernelBundle = ./kernel-bundle;
+              # On an x86 host building ARM64 userspace under emulation,
+              # cross-build the kernel natively on x86:
+              kernelBuildPlatform = "x86_64-linux";
+              # kernelBundle = ./kernel-bundle; # optional checked override
               # Replace with the PARTUUID of YOUR stock-layout APP partition.
               rootPartUUID = "10000000-0000-0000-0000-000000000001";
               usbGadget.enable = true; # optional direct USB ECM + DHCP
               # desktop.enable = true; # optional, manual bounded LightDM
-              # sensorlessCamera = {
-              #   enable = true;
-              #   tpgBundle = ./tpg-bundle;
-              # };
+              # sensorlessCamera.enable = true; # matching TPG built automatically
             };
           };
           fileSystems."/" = {
@@ -72,7 +72,7 @@ Build the checked kernel bundle using the [pinned Nano kernel recipe](experiment
 }
 ```
 
-The example is for an existing stock-layout SD installation; replace the example UUID and set your own access policy before building. The kernel bundle can also be a derivation from the separate port flake. Build natively on ARM64 or in an ARM64-emulated Nix builder; a general x86-to-ARM64 cross build of this userspace is not supported.
+The example is for an existing stock-layout SD installation; replace the example UUID and set your own access policy before building. The kernel is an ordinary Nix build dependency; the root flake also exports `nano-kernel` and its matching `nano-tpg-module` output. On an x86 host select `nano.kernelBuildPlatform = "x86_64-linux"` as above for a native cross-kernel build alongside ARM64-emulated userspace. On ARM64 omit that option to select the native kernel build. An explicitly supplied `nano.kernelBundle` (and matching `nano.sensorlessCamera.tpgBundle` for sensorless testing) remains available as a rollback override. A general x86-to-ARM64 cross build of the userspace is not supported.
 
 For a fresh APP filesystem, also import `jetpack.nixosModules.nanoSDImage`, remove the example `fileSystems."/"` declaration (the image module uses the NIXOS_SD label), and build `nixosConfigurations.nano.config.system.build.nanoRootfs` instead. This output is a **root ext4 partition image, not a complete SD-card image**. Follow the [legacy image assembly instructions](experimental/jetson-nano/image/README.md); do not write the generic NixOS SD/ISO image or use the UEFI flash scripts.
 

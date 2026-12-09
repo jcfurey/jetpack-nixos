@@ -21,13 +21,14 @@
 , nanoPatches
 }:
 
-# First milestone: reproduce the board-tested upstream kernel build as an
-# independently usable bundle. A separate NixOS kernelPackages integration
-# will follow once the baseline is verified, without changing other SoMs.
+# Build the board-tested Tegra210 kernel on the selected build architecture.
+# The main module reuses the checksummed bundle; the optional TPG output is
+# built against the very same prepared Kbuild and Module.symvers.
 stdenvNoCC.mkDerivation {
   pname = "jetson-nano-b01-kernel";
   version = "5.10.216";
   src = kernelSource;
+  outputs = [ "out" "tpg" ];
 
   nativeBuildInputs = [
     gcc13 crossGcc crossGcc.bintools gnumake git bc bison flex perl python3
@@ -39,8 +40,8 @@ stdenvNoCC.mkDerivation {
 
   inherit r32Source nanoPatches;
   hostCc = "${gcc13}/bin/gcc";
-  targetCc = "${crossGcc}/bin/${crossGcc.targetPrefix}gcc";
-  crossPrefix = crossGcc.targetPrefix;
+  targetCc = "${crossGcc}/bin/${crossGcc.targetPrefix or ""}gcc";
+  crossPrefix = crossGcc.targetPrefix or "";
 
   strictDeps = true;
   enableParallelBuilding = true;
@@ -51,18 +52,25 @@ stdenvNoCC.mkDerivation {
   buildPhase = ''
     runHook preBuild
     source ${./build-kernel.sh}
+    # Compile the optional separate T210 implementation before discarding
+    # the build tree. No module is loaded or installed in the base bundle.
+    CROSS_COMPILE_PREFIX="$crossPrefix" TARGET_CC="$targetCc" HOST_CC="$hostCc" \
+      bash ${./build-tpg-t210.sh} "$src" "$kbuild" "$NIX_BUILD_TOP/tpg-build"
     runHook postBuild
   '';
   installPhase = ''
     runHook preInstall
     mkdir -p "$out"
     cp -a "$NANO_OUTPUT_DIR"/. "$out/"
+    mkdir -p "$tpg"
+    cp "$NIX_BUILD_TOP/tpg-build/nvhost-vi-tpg-t210.ko" "$tpg/"
+    (cd "$tpg"; sha256sum nvhost-vi-tpg-t210.ko > SHA256SUMS)
     runHook postInstall
   '';
 
   meta = {
     description = "Experimental Jetson Nano 4GB B01 downstream 5.10 kernel, modules and device trees";
     license = lib.licenses.gpl2Only;
-    platforms = [ "x86_64-linux" ];
+    platforms = [ "x86_64-linux" "aarch64-linux" ];
   };
 }

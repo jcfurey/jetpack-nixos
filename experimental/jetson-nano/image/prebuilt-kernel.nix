@@ -1,12 +1,12 @@
-{ lib, pkgs, kernelBundle ? ./kernel-bundle }:
-# The kernel bundle has already been cross-compiled and verified on the host.
-# Repackaging avoids a second, expensive emulated kernel compilation. It is
-# sufficient for an initial boot with in-tree modules; no external modules yet.
+{ lib, pkgs, kernelBundle ? ./kernel-bundle, sourceBuilt ? false }:
+# Adapt a checked kernel bundle (either an ordinary source-build dependency or
+# an explicitly supplied rollback bundle) to NixOS's linuxPackagesFor layout.
+# The dev output currently carries the configuration, not a general Kbuild SDK.
 lib.makeOverridable ({ features ? {}, kernelPatches ? [], randstructSeed ? "" }:
   assert kernelPatches == [];
   assert randstructSeed == "";
   pkgs.stdenvNoCC.mkDerivation {
-    pname = "linux-tegra210-b01-prebuilt";
+    pname = if sourceBuilt then "linux-tegra210-b01-source" else "linux-tegra210-b01-prebuilt";
     version = "5.10.216";
     src = kernelBundle;
     outputs = [ "out" "modules" "dev" ];

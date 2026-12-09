@@ -1,6 +1,6 @@
 # Jetson Nano B01 kernel bundle
 
-This independent x86_64-linux flake produces the ARM64 Linux 5.10.216-tegra kernel, matching in-tree modules, and two B01 device-tree variants. It is the kernel build input to the adjacent NixOS image flake, not a complete standard NixOS kernel development package.
+The root JetPack NixOS flake builds this pinned ARM64 Linux 5.10.216-tegra kernel recipe by default for the original Nano. It produces the checked kernel bundle (in-tree modules and two B01 DTBs) and a separate matching sensorless TPG output. The independent port flake remains available with the same source pins and build recipe. This is not yet a complete standard NixOS external-module development package.
 
 ## Pinned sources
 
@@ -11,13 +11,16 @@ This independent x86_64-linux flake produces the ARM64 Linux 5.10.216-tegra kern
 
 ## Build
 
-From this directory on an x86_64 Nix machine:
+From the repository root on an x86_64 Nix machine, the main flake provides a native cross-kernel build:
 
 ```sh
-nix flake check --no-build
-nix build .#kernel -L
+nix build .#nano-kernel -L
 (cd result && sha256sum -c SHA256SUMS)
+nix build .#nano-tpg-module -L -o result-tpg
+(cd result-tpg && sha256sum -c SHA256SUMS)
 ```
+
+The independent port flake also exposes `kernel` and `tpg` on x86_64-linux and aarch64-linux. The main module selects the build platform with `nano.kernelBuildPlatform` (default native), and an explicit `nano.kernelBundle` remains supported. The source-built optional TPG is compiled in the same prepared Kbuild tree, not copied from an older build.
 
 The bundle contains `Image`, `lib/modules/5.10.216-tegra/`, `dtb/`, `config`, `System.map` and `SHA256SUMS`. The default DTB is `tegra210-p3448-0000-p3449-0000-b00-r35.dtb`; the alternate `-r35-gpu-smmu.dtb` is also built, but is not the boot default.
 
@@ -31,6 +34,12 @@ Use source archives/trees at the exact locked revisions, not a Git worktree for 
 
 ## Validation and limitations
 
-The flake evaluated successfully; the actual kernel was cross-built with the shared recipe and Ubuntu GCC 13.4.0/binutils 2.46 via the fallback. All 27 patches applied, both DTBs compiled, all 1,101 modules were built and checksummed, and the resulting primary kernel/DTB booted NixOS on the original B01 Nano. A full source-based Nix derivation build was not performed on the development host. Bit-for-bit build reproducibility has not been demonstrated, particularly regarding generated kernel-signing metadata.
+The original fallback cross-build with Ubuntu GCC 13.4.0/binutils 2.46 booted on the B01 hardware. The root flake's actual Nix source build now also succeeds using a Nix-built GCC 13.4.0 ARM64 cross compiler and binutils 2.46. Fresh fixed-output fetches of all three pinned source archives matched their lock hashes. All 27 patches applied, the reference config checks passed, and the 1,101 in-tree ARM64 modules and separately built T210 TPG were checksummed.
 
-The bundle is verified for board compatibility, EMC phandle, ARM64 image header, exact kernel release and required GPU/network modules. The image flake repackages it for NixOS; external kernel-module development and a conventional source-built `linuxPackagesFor` integration remain follow-on work. No firmware flashing is performed.
+The new kernel Image has the same size, header flags and load geometry as the old Image. Both DTBs have identical decompiled properties except the informational `nvidia,dtbbuildtime` metadata; EMC phandle remains 0x21. Config differences are toolchain auto-detection only, with all actual GCC plugin options disabled as before. Module path lists are identical and signatures on every in-tree module verify against the public certificate embedded in the actual Image. To repeat that check, use Python 3, OpenSSL and coreutils:
+
+```sh
+python3 experimental/jetson-nano/port/verify-kernel-signatures.py result
+```
+
+The new optional TPG is built against the same prepared Kbuild and symbols and is never loaded in the base configuration. Native ARM64 source evaluation passes; the full source build was performed on x86_64. Bit-for-bit build reproducibility has not been established, because the kernel retains its generated build-time signing key/metadata. The main module uses the resulting checked source-build dependency through its existing `linuxPackagesFor` adapter; a conventional Kbuild development SDK for general out-of-tree modules remains follow-on work. No firmware flashing is performed.

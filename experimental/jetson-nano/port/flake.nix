@@ -20,19 +20,21 @@
   };
 
   outputs = inputs@{ self, nixpkgs, ... }:
-    let
-      system = "x86_64-linux";
-      pkgs = import nixpkgs { inherit system; };
-      kernel = pkgs.callPackage ./kernel.nix {
-        kernelSource = inputs.tegra-kernel;
-        r32Source = inputs.tegra-r32;
-        nanoPatches = inputs.nano-reference + "/patches/jp5";
-        crossGcc = pkgs.pkgsCross.aarch64-multiplatform.buildPackages.gcc13;
-      };
-    in {
-      packages.${system} = {
-        inherit kernel;
-        default = kernel;
-      };
+    {
+      packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+          kernel = pkgs.callPackage ./kernel.nix {
+            kernelSource = inputs.tegra-kernel;
+            r32Source = inputs.tegra-r32;
+            nanoPatches = inputs.nano-reference + "/patches/jp5";
+            crossGcc = if system == "x86_64-linux" then pkgs.pkgsCross.aarch64-multiplatform.buildPackages.gcc13 else pkgs.gcc13;
+          };
+        in
+        {
+          inherit kernel;
+          tpg = kernel.tpg;
+          default = kernel;
+        });
     };
 }

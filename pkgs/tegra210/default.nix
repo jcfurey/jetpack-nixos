@@ -1,6 +1,6 @@
 # Original Nano uses exactly the board-tested R35.6.5 stack. Do not select
 # the standard R35.7/R36/R39 scopes or advertise arbitrary CUDA packages.
-{ pkgs, cudaHostCC }:
+{ pkgs, cudaHostCC, kernelBundleFor }:
 let
   inherit (pkgs) lib;
   image = ../../experimental/jetson-nano/image;
@@ -13,7 +13,7 @@ let
   camera = import (image + "/camera.nix") { inherit pkgs lib cuda11 graphics video; };
 in
 {
-  inherit cudaHostCC cuda11 inference graphics video display desktop camera;
+  inherit cudaHostCC cuda11 inference graphics video display desktop camera kernelBundleFor;
   socType = "t210";
   gpuDriver = "nvgpu";
   cudaCapabilities = [ "5.3" ];

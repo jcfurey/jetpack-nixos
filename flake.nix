@@ -23,6 +23,9 @@
         overlays = [ self.overlays.nano ];
       };
       nanoJetpack = nanoPkgs.nvidia-jetpack;
+      nanoKernelBundleFor = system: import ./pkgs/tegra210/kernel-bundle.nix {
+        pkgs = import nixpkgs { inherit system; };
+      };
 
       allSystems = [ "x86_64-linux" "aarch64-linux" ];
       forAllSystems = f: nixpkgs.lib.genAttrs allSystems (system: f {
@@ -218,6 +221,7 @@
       overlays.nano = final: prev: {
         nvidia-jetpack-nano = import ./pkgs/tegra210 {
           pkgs = final;
+          kernelBundleFor = nanoKernelBundleFor;
           cudaHostCC = (import nanoCuda11Compiler { system = final.stdenv.hostPlatform.system; }).gcc11;
         };
         nvidia-jetpack = final.nvidia-jetpack-nano;
@@ -248,6 +252,8 @@
             flashScripts = lib.mapAttrs' (n: c: lib.nameValuePair "flash-${n}" c.config.system.build.flashScript) supportedNixOSCrossConfigurations;
           in
           {
+            nano-kernel = nanoKernelBundleFor "x86_64-linux";
+            nano-tpg-module = (nanoKernelBundleFor "x86_64-linux").tpg;
             iso_minimal = self.nixosConfigurations.installer_minimal_cross.config.system.build.isoImage;
             iso_minimal_jp5 = self.nixosConfigurations.installer_minimal_cross_jp5.config.system.build.isoImage;
             iso_minimal_jp7 = self.nixosConfigurations.installer_minimal_cross_jp7.config.system.build.isoImage;
@@ -261,6 +267,8 @@
           // flashScripts;
 
         aarch64-linux = {
+          nano-kernel = nanoKernelBundleFor "aarch64-linux";
+          nano-tpg-module = (nanoKernelBundleFor "aarch64-linux").tpg;
           nano-cuda11-driver = nanoJetpack.cuda11.driver;
           nano-cuda11-toolkit = nanoJetpack.cuda11.toolkit;
           nano-cuda11-check = nanoJetpack.cuda11.smokeTest;

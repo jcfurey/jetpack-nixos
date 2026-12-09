@@ -28,6 +28,15 @@ let
   usb = mk [{ hardware.nvidia-jetpack.nano.usbGadget.enable = true; }];
   tpg = mk [{ hardware.nvidia-jetpack.nano.sensorlessCamera = { enable = true; tpgBundle = kernelBundle; }; }];
   image = mk [ self.nixosModules.nanoSDImage ];
+  sourceSelector = {
+    hardware.nvidia-jetpack.nano = {
+      kernelBundle = lib.mkForce null;
+      kernelBuildPlatform = "x86_64-linux";
+    };
+  };
+  source = mk [ sourceSelector ];
+  sourceTpg = mk [ sourceSelector { hardware.nvidia-jetpack.nano.sensorlessCamera.enable = true; } ];
+  sourceNative = mk [{ hardware.nvidia-jetpack.nano.kernelBundle = lib.mkForce null; }];
   shared = nixpkgs.lib.nixosSystem {
     modules = [ self.nixosModules.default common nixpkgs.nixosModules.readOnlyPkgs { nixpkgs.pkgs = nativePkgs; } ];
   };
@@ -77,11 +86,25 @@ assert lib.hasSuffix ".drv" baseConfig.system.build.toplevel.drvPath;
 assert lib.hasSuffix ".drv" shared.config.system.build.toplevel.drvPath;
 assert lib.hasSuffix ".drv" desktop.config.system.build.toplevel.drvPath;
 assert lib.hasSuffix ".drv" tpg.config.system.build.toplevel.drvPath;
+# The default source path must be a real derivation dependency, not evaluation
+# of a source tree or a require-a-manual-bundle assertion. Cross kernel and
+# TPG share one build; native source evaluation is also supported.
+assert source.config.boot.kernelPackages.kernel.src.drvPath == self.packages.x86_64-linux.nano-kernel.drvPath;
+assert source.config.boot.kernelPackages.kernel.pname == "linux-tegra210-b01-source";
+assert sourceNative.config.boot.kernelPackages.kernel.src.drvPath == self.packages.aarch64-linux.nano-kernel.drvPath;
+assert self.packages.x86_64-linux.nano-tpg-module.drvPath == self.packages.x86_64-linux.nano-kernel.drvPath;
+assert self.packages.aarch64-linux.nano-tpg-module.drvPath == self.packages.aarch64-linux.nano-kernel.drvPath;
+assert safe source.config && safe sourceTpg.config;
+assert source.config.hardware.deviceTree.dtbSource != sourceTpg.config.hardware.deviceTree.dtbSource;
+assert lib.hasSuffix ".drv" source.config.system.build.toplevel.drvPath;
+assert lib.hasSuffix ".drv" sourceNative.config.system.build.toplevel.drvPath;
+assert lib.hasSuffix ".drv" sourceTpg.config.system.build.toplevel.drvPath;
 assert bad [{ hardware.nvidia-jetpack.majorVersion = "6"; }];
 assert bad [{ hardware.nvidia-jetpack.carrierBoard = "generic"; }];
 assert bad [{ hardware.nvidia-jetpack.firmware.autoUpdate = true; }];
 assert bad [{ hardware.nvidia-jetpack.configureCuda = true; }];
 assert bad [{ hardware.nvidia-jetpack.nano.sensorlessCamera.enable = true; }];
+assert bad [ sourceSelector { hardware.nvidia-jetpack.nano.sensorlessCamera = { enable = true; tpgBundle = kernelBundle; }; } ];
 pkgs.runCommand "nano-module-evaluation" { } ''
-  echo "Tegra210 module evaluation and unsupported-mode assertions passed" > "$out"
+  echo "Tegra210 source/override module evaluation and unsupported-mode assertions passed" > "$out"
 ''

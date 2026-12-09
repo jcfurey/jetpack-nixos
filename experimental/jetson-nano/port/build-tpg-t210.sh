@@ -40,7 +40,7 @@ ccflags-y += -I$(srctree)/nvidia/drivers/video/tegra/host
 ccflags-y += -I$(srctree)/nvidia/drivers/media/platform/tegra
 MAKE
 make -C "$src" O="$kbuild" ARCH=arm64 \
-  CROSS_COMPILE="${CROSS_COMPILE_PREFIX:-aarch64-linux-gnu-}" \
+  CROSS_COMPILE="${CROSS_COMPILE_PREFIX-aarch64-linux-gnu-}" \
   CC="${TARGET_CC:-aarch64-linux-gnu-gcc-13}" HOSTCC="${HOST_CC:-gcc-13}" \
   KCFLAGS=-Wno-error M="$out" modules
 modinfo -F vermagic "$out/nvhost-vi-tpg-t210.ko" | grep -q "^$release "
