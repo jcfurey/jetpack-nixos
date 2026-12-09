@@ -1,0 +1,7 @@
+{
+  "xserver-xorg-input-libinput": {
+    "version": "0.29.0-1",
+    "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/x/xserver-xorg-input-libinput/xserver-xorg-input-libinput_0.29.0-1_arm64.deb",
+    "sha256": "afe338ad93e287aec5c91f543391c85693fb7cb1bb986529f4dc895697ba467f"
+  }
+}

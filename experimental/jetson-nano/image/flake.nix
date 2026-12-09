@@ -10,6 +10,7 @@
     graphics = import ./graphics.nix { inherit pkgs cuda11; inherit (pkgs) lib; };
     video = import ./video.nix { inherit pkgs cuda11 graphics; inherit (pkgs) lib; };
     display = import ./display.nix { inherit pkgs cuda11 graphics; inherit (pkgs) lib; };
+    desktop = import ./desktop.nix { inherit pkgs cuda11 graphics display; inherit (pkgs) lib; };
     camera = import ./camera.nix { inherit pkgs cuda11 graphics video; inherit (pkgs) lib; };
     inference = import ./inference.nix { inherit pkgs cuda11; inherit (pkgs) lib; };
   in {
@@ -23,6 +24,11 @@
       system = "aarch64-linux";
       specialArgs = { inherit cudaHostCC; };
       modules = [ ./configuration.nix ./camera-tpg-module.nix ];
+    };
+    nixosConfigurations.nano-b01-desktop = nixpkgs.lib.nixosSystem {
+      system = "aarch64-linux";
+      specialArgs = { inherit cudaHostCC; };
+      modules = [ ./configuration.nix ./desktop-module.nix ];
     };
     packages.aarch64-linux = {
       rootfs = self.nixosConfigurations.nano-b01.config.sdImage.rootFilesystemImage;
@@ -40,6 +46,10 @@
       display-server = display.server;
       display-tools = display.tools;
       display-check = display.check;
+      desktop-input = desktop.inputDriver;
+      desktop-server = desktop.launcher;
+      desktop-check = desktop.check;
+      power-status = desktop.powerStatus;
       cuda11-libs-check = inference.libsCheck;
       tensorrt-check = inference.trtCheck;
       inference-dev-check = inference.devCheck;

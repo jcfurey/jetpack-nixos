@@ -205,3 +205,24 @@ For physical HDMI testing, after connecting a real screen use `nano-x11-start ..
 
 
 The separate physical-mode test has now been exercised with a real connected HDMI monitor at its preferred 1920x1080 60 Hz mode. Both full-screen GLX trials matched all 2,073,600 back-buffer and X-window pixels. Native X11 EGL/GLES and the 60-frame Vulkan Xlib FIFO presentation test also passed with the monitor active. The Tegra display-controller log corroborated HDMI hotplug, EDID and the 148.5 MHz pixel/TMDS clock. This is a hardware mode-setting and application-side presentation test; an external optical or capture-card measurement was not made. DPMS/blank-wake reliability, HDMI audio, DisplayPort, Wayland and desktop input remain separate work.
+
+
+## Optional Xfce/LightDM desktop candidate
+
+`nano-b01-desktop` is a separate NixOS configuration. It leaves the normal `nano-b01` output and the sensorless TPG test configuration unchanged. The same R35.6.5 NVIDIA display/compute/video libraries and tested Xorg 1.20.13 executable are reused. `desktop.nix` adds the reference's pinned Xorg ABI-24 libinput 0.29.0 driver and input-class configuration, linked to current Nixpkgs libinput. Normal udev/logind discovery is enabled only in the desktop Xorg configuration. No broad input-node permission rules are added.
+
+The candidate uses NixOS's standard Xfce module, LightDM GTK greeter, PAM authentication and session wrapper, with autorestart and autologin disabled. The desktop Xorg launcher requires LightDM's authorization file, rejects disabling access control, and disables TCP transport. Its XKB bind mount is private to the X server process; LightDM and logged-in applications retain normal filesystem paths. Modern Xorg/input modules are not selected. Audio and removable-storage auto-mounting remain disabled in this experimental desktop configuration. Xfce screensaver and experimental Wayland session are disabled. DPMS behavior itself remains unvalidated.
+
+Build on the host:
+
+```sh
+nix build "path:$PWD#nixosConfigurations.nano-b01-desktop.config.system.build.toplevel" -L -o result-desktop
+```
+
+The candidate still defaults to **multi-user.target**, with the display manager manually started only, no restart on failure, and a five-minute runtime cap for the initial test. Keep the existing known-good generation available. After confirming appropriate electrical power and attaching keyboard/mouse, a carefully staged test activation can start LightDM with `sudo systemctl start display-manager`; use the existing local user/password and the normal login screen. As the authenticated desktop user, `nano-desktop-check` checks the running session/WM/panel/desktop processes, display mode and names of enumerated input devices, without recording typing or pointer events. The host-side authenticated virtual Xfce session smoke test passed; the final candidate adds about 2.00 GiB of uncompressed NAR data over generation 7. The candidate has not been imported or activated on the Nano. Do not mistake this build and virtual-session result for a physical login or input test.
+
+### Electrical protection: OC ALARM
+
+The connected-display work exposed repeated `soctherm: OC ALARM 0x00000001` messages while the original Nano B01 was powered from a host micro-USB port. The GPU/CPU temperatures were around 31.5–34 C, so electrically inadequate delivery (current limit or voltage sag), rather than heat, is the likely issue. The kernel alarm does not by itself distinguish voltage sag from current-threshold events. The current port does not expose a working INA3221 input-current/voltage reading. **Do not mask or raise protection limits.** NVIDIA describes the protection in its [Nano power management guide](https://docs.nvidia.com/jetson/archives/l4t-archived/l4t-3275/Tegra%20Linux%20Driver%20Package%20Development%20Guide/power_management_nano.html) and the recommended barrel-powered USB device-mode arrangement in its [original Nano setup guide](https://developer.nvidia.com/embedded/learn/get-started-jetson-nano-devkit#headless).
+
+The new `power-status` flake package is a read-only helper: `sudo nano-power-status` reports boot/recent OC counts and available temperature readings; exit 3 indicates a recent alarm, not a failed tool. No governor, clock, voltage or thermal/current limit is changed. A zero recent count is not proof of adequate power. For a sustained load use the correct regulated 5 V supply appropriate for the B01, with the power-select arrangement changed only when unpowered. Keep USB for data if using the designated barrel supply.
