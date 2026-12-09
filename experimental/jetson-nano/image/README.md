@@ -126,3 +126,46 @@ NANO_VIDEO_H264_PROFILE=main nano-video-check h264
 The default test uses High profile and SlowPreset for H.264. All 12 synthetic raw frames are compared, each plane independently, against independently decoded or source frames. The H.264 stream test inspects the actual SPS profile and slice types; a test that produces only I-frames cannot masquerade as working inter-frame encoding. Codec/VIC runtime-power counters must increase and every NVIDIA library loaded must come from the pinned target-version packages (including the NVIDIA V4L2 codec plugin on encode/decode). These are short correctness tests, not a sustained throughput/codec-conformance claim. A cold first NVDEC open may wait on the vendor kernel's firmware fallback; the probe bounds discovery/pipeline time.
 
 Flake outputs: `video-libraries`, `video-r35`, `video-check`. CSI cameras, physical display presentation and other vendor multimedia elements remain unvalidated.
+
+
+## Experimental camera / sensorless VI test configuration
+
+The default `nano-b01` configuration retains its generation-7 device tree and does not start a camera daemon. Camera work is intentionally separate: `camera.nix` packages the pinned R35.6.5 camera libraries, `nvargus-daemon`, `nvarguscamerasrc`, the Argus client and a non-capturing enumeration probe. It uses the same R35 graphics, compute and multimedia packages. Following upstream jetpack-nixos' camera packaging, the library-local EGL path redirect removes the hardcoded Debian path. No Debian service or tuning daemon is installed.
+
+```sh
+nix build "path:$PWD#packages.aarch64-linux.camera-check" -L -o result-camera
+nix build "path:$PWD#packages.aarch64-linux.camera-runtime" -L -o result-camera-runtime
+./result-camera/bin/nano-camera-check inspect
+```
+
+The inspect test is plugin discovery, not an assertion of sensor support. NVIDIA documents the distinction between raw V4L2 capture and the ISP-backed Argus path in its [R35 camera software guide](https://docs.nvidia.com/jetson/archives/r35.4.1/DeveloperGuide/text/SD/CameraDevelopment/CameraSoftwareDevelopmentSolution.html). `nano-camera-check enumerate` is a separate, non-capturing libargus API probe requiring a running camera daemon. The service must be started explicitly with a defined HOME/cache directory; it is not enabled by any of these configurations. On the original camera-disabled generation, the R35 daemon listened on its local Unix socket but failed to initialize a camera provider because the VI/bandwidth kernel interfaces were absent.
+
+The [reference kernel port](https://github.com/igsova/jetson-nano-ubuntu-26) deliberately disables its camera path. The existing R35 kernel nevertheless contains Tegra210 VI2/CSI code and IMX219/IMX477 sensor modules, as well as the internal test-pattern generator. The reference multi-SoC kernel config builds the generic TPG module from the T186 implementation. Do **not** load that module on Tegra210. `port/build-tpg-t210.sh` builds the existing T210 implementation under a distinct name, adding a board/initialization guard. The camera test DT overlay enables VI and the camera bandwidth manager, uses the R35 memory-controller VI IOMMU swgroup and the existing PMC VENC power domain, and allocates a single internal TPG channel. It leaves the external sensor bus, ISP and physical sensor channels disabled, preserving all other base DT settings.
+
+### Prepare the opt-in sensorless candidate
+
+Use the exact patched kernel tree and prepared Kbuild output that built your running kernel, with the same ARM64 cross compiler and host GCC. The tool compiles a module with the matching symbol versions and vermagic; it neither changes the baseline kernel nor loads anything.
+
+```sh
+../port/build-tpg-t210.sh /path/to/patched/kernel /path/to/kbuild /path/to/new-tpg-build
+mkdir -p tpg-bundle
+cp /path/to/new-tpg-build/nvhost-vi-tpg-t210.ko tpg-bundle/
+(cd tpg-bundle && sha256sum nvhost-vi-tpg-t210.ko > SHA256SUMS)
+nix build "path:$PWD#nixosConfigurations.nano-b01-tpg.config.system.build.toplevel" -L -o result-tpg
+```
+
+The optional `nano-b01-tpg` output uses the same prebuilt kernel and stock firmware, but generates a separate device tree. The unmodified default system remains the supported experimental baseline. This is a boot-time DT change: preserve the known-good extlinux generation and ensure access to the boot menu before trying the candidate. **Never load TPG on a board with the unmodified camera-disabled tree.**
+
+After booting only the sensorless candidate, the non-root prerequisite check must succeed before loading the module:
+
+```sh
+nano-tpg-check prerequisites
+# insmod only the exact module path printed by the prerequisite check
+# Once loaded, verify that the test node is the TPG, not a physical camera:
+nano-tpg-check inspect
+nano-tpg-check capture
+```
+
+The capture probe selects only an explicitly named TPG video node, verifies that the DT has zero physical channels and a single internal TPG channel, and captures twelve **1920x1080 RGB4** frames with `test_pattern=2,low_latency_mode=1`. It checks negotiated format/stride, exactly 99,532,800 bytes, variation including black and white color patches, and identical full-frame hashes across the static pattern. This specific mode passed repeated hardware tests. RAW Bayer (RG10) and the original non-low-latency path are **not** validated: both could return blank buffers and generate frame-start or memory-write syncpoint timeouts. The initial 720p Bayer request was rounded to 1080p by the driver.
+
+On the corrected VI-enabled generation, the R35 Argus daemon successfully served a native camera-provider client; it reported zero cameras (no physical sensors wanted or connected), despite warnings during sensor/TPG discovery. The TPG did not enumerate as a working Argus sensor. This validates camera-provider IPC and enumeration only, not ISP capture. External sensors, CSI electrical lanes, sensor timing, camera I2C, ISP, Argus capture and continuous performance still require separate work.

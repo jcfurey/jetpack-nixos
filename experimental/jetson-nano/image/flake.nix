@@ -9,12 +9,19 @@
     cuda11 = import ./cuda11.nix { inherit pkgs cudaHostCC; inherit (pkgs) lib; };
     graphics = import ./graphics.nix { inherit pkgs cuda11; inherit (pkgs) lib; };
     video = import ./video.nix { inherit pkgs cuda11 graphics; inherit (pkgs) lib; };
+    camera = import ./camera.nix { inherit pkgs cuda11 graphics video; inherit (pkgs) lib; };
     inference = import ./inference.nix { inherit pkgs cuda11; inherit (pkgs) lib; };
   in {
     nixosConfigurations.nano-b01 = nixpkgs.lib.nixosSystem {
       system = "aarch64-linux";
       specialArgs = { inherit cudaHostCC; };
       modules = [ ./configuration.nix ];
+    };
+    # Optional sensorless candidate. The normal nano-b01 output is unchanged.
+    nixosConfigurations.nano-b01-tpg = nixpkgs.lib.nixosSystem {
+      system = "aarch64-linux";
+      specialArgs = { inherit cudaHostCC; };
+      modules = [ ./configuration.nix ./camera-tpg-module.nix ];
     };
     packages.aarch64-linux = {
       rootfs = self.nixosConfigurations.nano-b01.config.sdImage.rootFilesystemImage;
@@ -26,6 +33,9 @@
       video-r35 = video.launcher;
       video-libraries = video.media;
       video-check = video.check;
+      camera-runtime = camera.runtime;
+      camera-r35 = camera.launcher;
+      camera-check = camera.check;
       cuda11-libs-check = inference.libsCheck;
       tensorrt-check = inference.trtCheck;
       inference-dev-check = inference.devCheck;

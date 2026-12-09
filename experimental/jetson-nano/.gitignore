@@ -16,3 +16,6 @@
 *.log
 __pycache__/
 *.pyc
+
+# Locally compiled sensorless TPG module
+/image/tpg-bundle/

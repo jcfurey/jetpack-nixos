@@ -17,10 +17,12 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | TensorRT 8.5.2 ONNX engine build, inference and serialized engine reload | PASS |
 | Headless EGL 1.5, OpenGL ES 3.2, OpenGL 4.6, Vulkan 1.3 compute and rendering | PASS |
 | R35.6.5 VIC, NVDEC, NVENC H.264/H.265 and JPEG decode | PASS (H.264 uses compatible preset) |
-| Window-system presentation (X11/GLX/Wayland), CSI | Not yet ported/validated |
+| Sensorless CSI/VI (internal T210 test-pattern generator) | PASS in optional test configuration (1080p RGB32, low latency) |
+| R35 Argus provider / no-sensor enumeration | PASS in optional test configuration; capture pending |
+| Window-system presentation (X11/GLX/Wayland), physical CSI sensors / Bayer / ISP | Not yet validated |
 | Full integration into upstream jetpack-nixos modules | Pending |
 
-The latest tested NixOS generation is generation 7; previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
+The known-good default multimedia generation is generation 7; the separate sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
 
 ## Layout
 

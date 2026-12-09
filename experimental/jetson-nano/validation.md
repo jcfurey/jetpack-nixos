@@ -93,3 +93,25 @@ Additional tests passed before activating generation 7:
 
 
 Final acceptance: booted generation 7 with a new boot ID, kernel 5.10.216-tegra, system `running`, zero failed units, SSH/firewall/DHCP/USB gadget active and all five multimedia device nodes automatically accessible to the video group. Existing CUDA driver/runtime, cuBLAS/cuDNN, Vulkan graphics rendering and all four TensorRT FP32/FP16-enabled build/reload output checks passed after reboot. The APP filesystem uses 5.8 GiB with 49 GiB free, GPU temperature was 33.5 C after the tests. Generations 1–6 remain available for rollback. All three new flake package derivations evaluated from the sanitized source, matching the built derivations. No legacy multimedia closure, proprietary binaries, runtime logs or credentials are included in the fork.
+
+
+## Sensorless CSI / Argus milestone — 2026-12-09
+
+No CSI camera was connected, so the test used the Tegra210 hardware's internal pattern generator, not a software GStreamer source or live camera. The reference port disabled its camera nodes; the pinned R35 source still contains VI2, CSI, the T210 TPG implementation and the IMX219/IMX477 drivers. The original multi-SoC config selected the T186 TPG implementation. The separate GPL module was built against the exact prepared kernel with the T210 code and a board/initialization guard; ARM64 ELF, matching vermagic and symbol versions were checked. The module is manually loaded only after the VI and bandwidth-control checks pass.
+
+The test generation uses the same kernel image, boot firmware and compute/video closures as generation 7. The overlay changes only VI status, the IOMMU provider/swgroup and PMC VENC power domain, the number of external/internal channels, and camera bandwidth-manager status. The first trial (generation 8) reached userspace and registered the bandwidth controller but VI's legacy power domain caused a deferred probe timeout. The corrected overlay replaced that reference with the existing PMC VENC domain. Generation 9 booted successfully, bound VI and registered /dev/nvhost-vi, /dev/media0 and /dev/tegra_camera_ctrl. A manually loaded T210 TPG module created the `tegra-video` capture node named `vi-output, tpg-0`.
+
+| Test | Result |
+|---|---|
+| Matching R35.6.5 camera runtime and official Argus headers | Built; zero unresolved ELF dependencies |
+| NVIDIA GStreamer camera element discovery | PASS |
+| VI IOMMU, power domain, bandwidth controller, driver bind | PASS |
+| Sensorless hardware RGB4 capture (1920x1080, Color Patch, low-latency mode) | PASS, twelve frames per run, 99,532,800 bytes, 32 sampled colors and identical complete-frame SHA-256 hashes |
+| R35 Argus native provider and device enumeration after VI bring-up | PASS, version 0.99.3.3 (multi-process), zero attached devices |
+| Default non-low-latency capture path, RG10 Bayer capture | Incomplete; intermittent blank buffers / synchronization timeouts |
+| Actual IMX219/IMX477 detection, electrical CSI lanes, I2C timing, ISP, Argus streaming | Not tested |
+
+Argus provider creation initially failed with the camera-disabled tree. With VI and camera bandwidth control enabled, it returned a genuine successful zero-device enumeration. It still emitted warnings while attempting to discover unavailable physical sensor nodes and the TPG sensor implementation; this is not a successful Argus capture. The daemon was tested as a bounded transient service, then stopped. The camera module is not enabled in the default board configuration, and the external sensor bus and ISP remain disabled in the sensorless candidate. The unsigned experimental kernel module causes the normal out-of-tree/module-signature taint; it is not loaded automatically.
+
+
+Final verification: three final capture checks (two direct-source runs and the final packaged checker run on the boot-tested generation-9 device tree) each passed all twelve frames, for 36 complete frames with identical full-frame hashes. CUDA driver/runtime vector-add, native Vulkan rendering and R35 H.264 High/SlowPreset inter-frame checks also passed in that environment. The final source-derived candidate has exactly the same kernel and corrected DTB as generation 9 and is retained on this board as optional generation 10, with the validated capture checker; generation 10 was not separately rebooted. Generation 7 was restored as the default, and the board was rebooted back into its original camera-disabled baseline. It settled at `running`, zero failed units, SSH/firewall/DHCP/USB gadget active, 49 GiB free, camera test interfaces and transient Argus socket absent. No boot firmware was changed. The temporary host ARM64 emulator registration was removed and the dedicated builder stopped with its cache retained.

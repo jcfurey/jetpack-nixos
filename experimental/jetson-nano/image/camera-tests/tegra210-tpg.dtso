@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+/plugin/;
+
+/*
+ * Sensorless CSI/VI bring-up on the pinned original Nano B01 DTB.
+ * Reuse its VI clocks, regulator and interrupts. The legacy nvhost
+ * domain provider is disabled in R35; use the existing PMC VENC domain.
+ * The reference R35 port uses tegra_mc as its SMMU provider; use the
+ * R35 TEGRA_SWGROUP_VI (23), not the disabled legacy iommu node.
+ * Enable the camera bandwidth manager required for streaming; leave
+ * external sensor, ISP and I2C devices disabled.
+ */
+/ {
+    compatible = "nvidia,p3449-0000-b00+p3448-0000-b00";
+
+    fragment@0 {
+        target-path = "/host1x/vi";
+        __overlay__ {
+            status = "okay";
+            num-channels = <0>;
+            iommus = <&tegra_mc 23>;
+            power-domains = <&pd_venc>;
+        };
+    };
+    fragment@1 {
+        target-path = "/host1x/nvcsi";
+        __overlay__ {
+            num-channels = <0>;
+            num-tpg-channels = <1>;
+        };
+    };
+    fragment@2 {
+        target-path = "/tegra-camera-platform";
+        __overlay__ {
+            status = "okay";
+        };
+    };
+};

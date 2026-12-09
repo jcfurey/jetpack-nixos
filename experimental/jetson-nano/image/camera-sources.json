@@ -1,0 +1,12 @@
+{
+  "nvidia-l4t-camera": {
+    "sha256": "58468885ea881881c94a91b6a7a77624086cfc85b9a4ba79579d08393c73c327",
+    "url": "https://repo.download.nvidia.com/jetson/t194/pool/main/n/nvidia-l4t-camera/nvidia-l4t-camera_35.6.5-20260701022834_arm64.deb",
+    "version": "35.6.5-20260701022834"
+  },
+  "nvidia-l4t-jetson-multimedia-api": {
+    "sha256": "e93de85e0693fac5c38068ac4c5da4eeca658a16d20153d8a0b6b7ae9cf6abf4",
+    "url": "https://repo.download.nvidia.com/jetson/t194/pool/main/n/nvidia-l4t-jetson-multimedia-api/nvidia-l4t-jetson-multimedia-api_35.6.5-20260701022834_arm64.deb",
+    "version": "35.6.5-20260701022834"
+  }
+}
