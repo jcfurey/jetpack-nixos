@@ -20,7 +20,8 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | Sensorless CSI/VI (internal T210 test-pattern generator) | PASS in optional test configuration (1080p RGB32, low latency) |
 | R35 Argus provider / no-sensor enumeration | PASS in optional test configuration; capture pending |
 | Native X11 GLX/EGL windows and Vulkan Xlib swapchain | PASS (isolated ABI-compatible Xorg; headless) |
-| Physical HDMI, Wayland, physical CSI sensors / Bayer / ISP | Not yet validated |
+| Connected HDMI mode setting, X11 presentation at 1080p60 | PASS (EDID, active hardware mode and window readback) |
+| Wayland, display-manager/input, physical CSI sensors / Bayer / ISP | Not yet validated |
 | Full integration into upstream jetpack-nixos modules | Pending |
 
 The known-good default multimedia generation is generation 7; the separate sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
