@@ -228,6 +228,7 @@
           kernelBundleFor = nanoKernelBundleFor;
           cudaHostCC = (import nanoCuda11Compiler { system = final.stdenv.hostPlatform.system; }).gcc11;
           cudaHostCC10 = (import nanoCuda11Compiler { system = final.stdenv.hostPlatform.system; }).gcc10;
+          pybind11Src = (import nanoCuda11Compiler { system = final.stdenv.hostPlatform.system; }).python312Packages.pybind11.src;
         };
         nvidia-jetpack = final.nvidia-jetpack-nano;
       }) (import ./pkgs/tegra210/cuda-overlay.nix);
@@ -285,6 +286,13 @@
           nano-opencv-cuda-check = nanoJetpack.frameworks.opencvTest;
           nano-onnxruntime-cuda-legacy = nanoJetpack.frameworks.legacy;
           nano-onnxruntime-cuda-check = nanoJetpack.frameworks.onnxTest;
+          nano-opencv-python = nanoJetpack.frameworkBindings.opencvPython;
+          nano-onnxruntime-python = nanoJetpack.frameworkBindings.onnxPython;
+          nano-framework-python-env = nanoJetpack.frameworkBindings.env;
+          nano-framework-python-check = nanoJetpack.frameworkBindings.combinedCheck;
+          nano-numpy-compat-check = nanoJetpack.frameworkBindings.numpyCheck;
+          nano-opencv-python-check = nanoJetpack.frameworkBindings.opencvCheck;
+          nano-onnxruntime-python-check = nanoJetpack.frameworkBindings.onnxCheck;
           nano-wayland-platforms = nanoJetpack.wayland.platforms;
           nano-wayland-compositor = nanoJetpack.wayland.weston;
           nano-wayland-tools = nanoJetpack.wayland.tools;

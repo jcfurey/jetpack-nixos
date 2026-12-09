@@ -489,3 +489,48 @@ taint 0. The default headless configuration is unchanged.
 The optional compositor is not a production desktop; it is
 not auto-started, and rootless graphical login, physical
 input, GBM scanout and modern compositor support are pending.
+
+
+## Packaged Python binding compatibility (2026-12-09)
+
+The standard pinned NumPy 1.26.4 Python 3.12 source build
+passed 32,808 tests under ARM user-mode emulation but failed
+the ARM CPU-feature test and two float32 Cholesky cases.
+The optional binding environment uses a separate NumPy
+derivation without that emulated test phase. The dedicated
+native checker ran those exact three upstream tests against
+the physical Cortex-A57 CPU, all passing. This does not
+claim the entire NumPy suite was run natively.
+
+The OpenCV 4.13.0 source package compiled core, cudev,
+cudaarithm and python3 with the isolated GCC 10 CUDA scope.
+The upstream cv2 module imports under Python 3.12.13, and
+OpenCV shared libraries carry the usual driver RUNPATH for
+statically linked CUDART. Hardware tests reported
+CV2_CUDA_ADD=PASS and CV2_CUDA_GEMM=PASS. The full upstream
+typing stub generator warns about absent modules in the
+numeric subset; runtime bindings are unaffected.
+
+The ONNX Runtime 1.12.1 upstream pybind11 extension and
+CUDA provider built with pybind11 2.13.6 from the existing
+historical Nixpkgs pin, Python 3.12 and NumPy 1.26.4. Its
+standalone check reported ORT_PYTHON_ADD=PASS and
+ORT_PYTHON_CUDA_PROVIDER=PASS. The independent protocol
+profile confirms actual CUDA assignment of the Add operator.
+Both tests passed again in one common Python interpreter,
+with FRAMEWORK_PYTHON_COMBINED=PASS. All ran without custom
+CUDA/library-path variables. On-device ldd resolves the real
+CUDA and cuDNN libraries without missing dependencies or
+stubs; the ONNX Python provider retains the pinned merged
+toolkit and GCC 10 closure. These are explicit optional
+Python packages, not global framework overrides.
+
+The acceptance closures were imported, closure-verified
+and retained with dedicated GC roots, without a further
+system activation or reboot. The Nano module evaluation
+check, the original headless generation-14 derivation and
+the six existing Xavier/Orin/Thor evaluations are unchanged.
+Final board state: generation 16 active/default, running,
+zero failed units, taint 0, zero OC alarms, CPU/GPU
+33.5/31.5 C, 43 GiB free. Generation 14 remains the known-good
+headless rollback.

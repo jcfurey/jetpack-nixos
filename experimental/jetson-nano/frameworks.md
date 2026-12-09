@@ -17,8 +17,7 @@ not modify the board's default generation.
 
 The OpenCV package is a bounded numeric subset of the actual pinned
 Nixpkgs package, not a complete build of all OpenCV modules. Optional
-downloads for unused G-API and KleidiCV are disabled. Python bindings,
-video and other modules are not included. Because OpenCV statically
+downloads for unused G-API and KleidiCV are disabled. The C++ package excludes Python bindings, video and other modules; the separate Python variant below adds the upstream cv2 module. Because OpenCV statically
 links the CUDA runtime, the packaged OpenCV shared libraries carry
 `/run/opengl-driver/lib` in their own RUNPATH for driver discovery. The
 multi-output CMake and pkg-config metadata points at the corrected
@@ -92,3 +91,57 @@ The NixOS package-set attributes are also available under
 `pkgs.nvidia-jetpack.frameworks`: `opencv`, `legacy`, `opencvTest`,
 and `onnxTest`. No world-wide framework-version or compiler override is
 performed.
+
+
+## Optional Python bindings (hardware-validated numeric subset)
+
+The aarch64 packages `nano-opencv-python`,
+`nano-onnxruntime-python`, and `nano-framework-python-env`
+select Python 3.12 and NumPy 1.26.4. The current NumPy 2 ABI is
+not selected for the legacy ONNX Runtime extension. OpenCV uses
+the standard package's upstream cv2 binding generator and
+the same numeric modules. ONNX Runtime uses its upstream pybind11
+module, with pybind11 2.13.6 from the existing historical Nixpkgs
+pin for Python 3.12 compatibility; its Python packaging does not
+replace the validated C++ packages or the global Python package
+set. Both binding-specific hardware acceptance packages use the
+same synthetic matrix and generated Add-graph checks.
+
+The standard pinned Nixpkgs NumPy 1.26.4 source build passed
+32,808 tests under ARM emulation but failed the ARM CPU-feature
+probe and two float32 Cholesky cases. The isolated bindings
+environment builds that same source package without the
+emulated test phase. The separately packaged
+`nano-numpy-compat-check` re-runs those exact three tests on
+the real Cortex-A57 CPU, where all three passed. This is not a
+claim that the complete NumPy suite has been run natively.
+
+Both upstream bindings built and passed on the physical Nano.
+The shared Python environment reports Python 3.12.13,
+OpenCV 4.13.0, ONNX Runtime 1.12.1 and NumPy 1.26.4.
+In the same Python interpreter, cv2 CUDA addition and GEMM
+matched NumPy, and the ONNX Add graph matched its expected
+values with the execution profile showing CUDAExecutionProvider.
+All checks ran as the ordinary video-group user with CUDA and
+custom library-path variables unset.
+
+```sh
+nix build .#nano-framework-python-env
+./result/bin/python3 -c 'import cv2, onnxruntime, numpy; print(cv2.__version__, onnxruntime.__version__, numpy.__version__)'
+nix build .#nano-framework-python-check
+./result/bin/nano-framework-python-check
+```
+
+The individual check packages are `nano-opencv-python-check` and
+`nano-onnxruntime-python-check`. The C++ framework packages remain
+independent, and enabling Wayland does not install the Python
+environment. The OpenCV bindings cover only the selected numeric
+modules; the full upstream typing-stub generator reports absent
+modules in this reduced build, so a complete stub set is not
+provided. The ONNX Runtime Python package uses the actual upstream
+CMake-staged module, not a PyPI wheel. Its CUDA provider retains
+a RUNPATH dependency on the pinned merged toolkit (including
+the package-local compiler closure), as well as cuDNN 8.6. Real
+libraries resolve without stubs or missing dependencies. The
+legacy ONNX release remains experimental, not a modern
+arbitrary-model or security-support guarantee.

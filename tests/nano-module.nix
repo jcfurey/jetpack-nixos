@@ -102,6 +102,7 @@ assert !(lib.elem "tegra-udrm" baseConfig.boot.kernelModules);
 assert lib.any (o: o.name == "nano-tegra-udrm") wayland.config.hardware.deviceTree.overlays;
 assert !(wayland.config.systemd.services ? nano-wayland-local);
 assert lib.hasSuffix ".drv" wayland.config.system.build.toplevel.drvPath;
+assert lib.hasSuffix ".drv" self.packages.aarch64-linux.nano-framework-python-env.drvPath;
 assert cudaScope.cuda_nvcc.drvPath == nativePkgs.cudaPackages_11_4.cuda_nvcc.drvPath;
 assert cudaScope.cuda_nvcc.drvPath == nativePkgs.nvidia-jetpack.cudaPackages.cuda_nvcc.drvPath;
 assert cudaScope.saxpy.drvPath == self.packages.aarch64-linux.nano-cuda-saxpy.drvPath;

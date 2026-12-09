@@ -31,6 +31,7 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | Standard Nixpkgs CUDA 11.4 packages | PASS; unmodified Nixpkgs SAXPY and PyCUDA, CMake math and NVRTC tests on hardware (opt-in package-set-wide CUDA) |
 | Optional OpenCV 4.13.0 numeric CUDA subset | PASS; CMake consumer, GPU matrix addition and multiplication |
 | Optional ONNX Runtime 1.12.1 CUDA provider | PASS; source-built legacy C++ library and single-node Add test with GPU execution-provider profile |
+| Optional Python 3.12 framework bindings | PASS; cv2 CUDA Add/GEMM and ONNX Runtime CUDA Add/profile in the same Python interpreter |
 
 Electrical protection alarms were observed with host-USB power. After switching to regulated 5 V barrel power, the desktop closure transfer, activation, HDMI greeter and short DPMS cycle recorded no OC alarms. This is not a sustained load guarantee. The source-built integrated main-module baseline is now boot-tested and the tested headless generation 14 is retained for rollback. Generation 15 booted the optional DRM bridge, and generation 16 is the active/default configuration with the corrected, manually started Wayland tools and identical boot files. Earlier source-built generation 12, integrated bundle generation 11 and standalone generation 7 are also retained. The separate earlier sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
 
