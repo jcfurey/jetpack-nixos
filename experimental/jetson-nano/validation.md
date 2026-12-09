@@ -420,13 +420,23 @@ or CUDA compiler/toolkit.
 
 The current ONNX Runtime CUDA package requires newer dependencies,
 so a separate source-pinned 1.12.1 C++ package is provided for the
-CUDA 11.4/cuDNN 8 stack. Completion of its CUDA provider build and
-the synthetic single-node Add graph's numerical and actual-GPU
-execution-provider validation remain pending. These optional
-variants do not override global framework or compiler versions.
+CUDA 11.4/cuDNN 8 stack. The CUDA provider and C++ shared library compiled from source.
+The separate checker generated a single-node Add model (IR 8,
+opset 13) and reported ONNX_ARITHMETIC=PASS and
+ONNX_CUDA_PROVIDER=PASS on the physical Nano. The profile
+confirmed CUDAExecutionProvider assignment for the actual Add
+node, not a CPU fallback; LD_LIBRARY_PATH, CUDA_HOME and CUDA_PATH
+were unset. The provider resolves the pinned split CUDA libraries
+and cuDNN 8.6 with no stubs or missing libraries. The existing
+cuDNN package brings in the original merged toolkit and GCC 11
+wrapper, already present on the device; the new closure adds only
+the ONNX Runtime library and its checker. These optional variants
+do not override global framework or compiler versions.
 
 The Nano module evaluation check and all six existing Xavier,
 Orin and Thor baseline evaluations pass; the headless generation-14
-derivation is unchanged. OpenCV's acceptance closure is imported
-and retained with a dedicated GC root, without activating or
-rebooting the system.
+derivation is unchanged. Both acceptance closures are imported,
+closure-verified and retained with dedicated GC roots, without
+activating or rebooting the system. Final health: generation 14,
+running, zero failed units, taint 0, zero OC alarms this boot,
+CPU/GPU 36.5/33.5 C and 43 GiB free.

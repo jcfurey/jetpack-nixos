@@ -46,8 +46,20 @@ and `CUDA_PATH` unset. The corrected library paths were confirmed
 with `ldd`, with no missing libraries or compiler in the runtime
 closure.
 
-ONNX Runtime 1.12.1 remains experimental pending completion of the
-CUDA provider build and the on-device execution-provider check.
+ONNX Runtime 1.12.1 and its CUDA provider built from source. The
+independent C++ checker and generated IR 8/opset 13 Add graph ran
+on the physical Nano, with the exact expected arithmetic result.
+The runtime profile identified the Add node's execution provider
+as CUDAExecutionProvider, rather than a CPU fallback. The checker
+used no custom library-path variables. The CUDA provider resolved
+the pinned split CUDA libraries and the existing cuDNN 8.6 package
+without missing libraries or stubs. Its closure retains the existing
+cuDNN dependency on the original merged toolkit; no additional
+compiler closure was transferred. This is a single-operator
+hardware check, not a general model-compatibility certification.
+
+Both checkers have separate on-device GC roots; the default
+generation 14 remains unchanged and running.
 
 ## Compiler compatibility
 

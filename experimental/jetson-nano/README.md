@@ -29,7 +29,7 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | Source-built Kbuild SDK and external kernel modules | PASS; x86_64 and ARM64 SDK builds, matching AArch64 module CRCs, normal on-board load/unload in generation 13 |
 | Standard Nixpkgs CUDA 11.4 packages | PASS; unmodified Nixpkgs SAXPY and PyCUDA, CMake math and NVRTC tests on hardware (opt-in package-set-wide CUDA) |
 | Optional OpenCV 4.13.0 numeric CUDA subset | PASS; CMake consumer, GPU matrix addition and multiplication |
-| Optional ONNX Runtime 1.12.1 CUDA provider | Experimental; hardware test pending |
+| Optional ONNX Runtime 1.12.1 CUDA provider | PASS; source-built legacy C++ library and single-node Add test with GPU execution-provider profile |
 
 Electrical protection alarms were observed with host-USB power. After switching to regulated 5 V barrel power, the desktop closure transfer, activation, HDMI greeter and short DPMS cycle recorded no OC alarms. This is not a sustained load guarantee. The source-built integrated main-module baseline is now boot-tested and the default generation is 14 (clean headless, with no test module installed), with the previous source-built generation 12, earlier integrated bundle generation 11 and standalone generation 7 retained for rollback. The separate earlier sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
 
