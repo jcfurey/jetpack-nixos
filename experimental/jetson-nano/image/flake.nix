@@ -8,6 +8,7 @@
     pkgs = import nixpkgs { system = "aarch64-linux"; config.allowUnfree = true; };
     cuda11 = import ./cuda11.nix { inherit pkgs cudaHostCC; inherit (pkgs) lib; };
     graphics = import ./graphics.nix { inherit pkgs cuda11; inherit (pkgs) lib; };
+    video = import ./video.nix { inherit pkgs cuda11 graphics; inherit (pkgs) lib; };
     inference = import ./inference.nix { inherit pkgs cuda11; inherit (pkgs) lib; };
   in {
     nixosConfigurations.nano-b01 = nixpkgs.lib.nixosSystem {
@@ -22,6 +23,9 @@
       egl-check = graphics.eglCheck;
       vulkan-check = graphics.vulkanCheck;
       vulkan-render-check = graphics.renderCheck;
+      video-r35 = video.launcher;
+      video-libraries = video.media;
+      video-check = video.check;
       cuda11-libs-check = inference.libsCheck;
       tensorrt-check = inference.trtCheck;
       inference-dev-check = inference.devCheck;

@@ -48,7 +48,7 @@ Obtain the template and verify its checksum and license before use; decompress i
 python3 assemble-image.py nano26-2026.12.img "$(readlink -f result-rootfs)" nano-b01-nixos.img
 ```
 
-An optional final argument specifies the exact target card capacity in bytes so APP can span the full device. The assembler is deliberately restricted to regular files and refuses existing output or block device paths. It validates GPT layout, ext4 features, extlinux, boot partitions and rootfs bytes. The original successful initial boot used a separately validated 58 GiB microSD with stock firmware already on the Nano. The base image was written only to an explicitly confirmed spare card. **The current inference-enabled system was deployed and reboot-tested as a NixOS generation; a newly assembled all-in-one inference rootfs has not been flashed/tested from scratch.** Carefully verify hardware, firmware and the target card before doing any write.
+An optional final argument specifies the exact target card capacity in bytes so APP can span the full device. The assembler is deliberately restricted to regular files and refuses existing output or block device paths. It validates GPT layout, ext4 features, extlinux, boot partitions and rootfs bytes. The original successful initial boot used a separately validated 58 GiB microSD with stock firmware already on the Nano. The base image was written only to an explicitly confirmed spare card. **The current compute, graphics and multimedia-enabled system was deployed and reboot-tested through successive NixOS generations; a newly assembled all-in-one rootfs has not been flashed/tested from scratch.** Carefully verify hardware, firmware and the target card before doing any write.
 
 ## Installed tests
 
@@ -69,7 +69,7 @@ The flake also exports packages `cuda11-driver`, `cuda11-toolkit`, `cublas`, `cu
 
 The SHA-256-pinned input manifests source the official NVIDIA R35.6.5 JetPack 5 ARM64 driver and toolkit and CUDA 11.4 library debs, while `firmware.nix` fetches original R32.7.6 firmware. Nix extracts data, retains the vendor copyright notices and patches load paths, resolving required ELF dependencies. The TensorRT development package includes official cuDLA linkage dependencies; the original Nano has no DLA accelerator. Development headers and shared libraries are included, not static archives. The graphics module adds the matching graphics vendor driver without changing the existing compute driver.
 
-The TensorRT tests use a deterministic synthetic ONNX network and reference outputs from the MIT-licensed reference project (license notices in the test directories). The C++ SDK and CLI are currently validated; TensorRT Python bindings, modern Python ML wheels, other CUDA SDK math libraries, CUDA 12, window-system presentation, media and camera remain future work.
+The TensorRT tests use a deterministic synthetic ONNX network and reference outputs from the MIT-licensed reference project (license notices in the test directories). The C++ SDK and CLI are currently validated; TensorRT Python bindings, modern Python ML wheels, other CUDA SDK math libraries, CUDA 12, window-system presentation and camera remain future work.
 
 
 ## Headless accelerated graphics
@@ -88,3 +88,41 @@ vulkaninfo --summary        # standard Vulkan tools are installed
 ```
 
 The tests discard DISPLAY/WAYLAND_DISPLAY, LD_LIBRARY_PATH and API-specific driver override variables, validate the NVIDIA device, and check the actual rendered pixels/shader outputs. The Vulkan render client and shaders are built from source using Nixpkgs Vulkan headers, loader and glslang. The modified reference probes retain their MIT license notices. These are headless correctness tests, not a complete conformance suite: GLES 3.2 and GL 4.6 are reported versions; desktop OpenGL is tested through EGL with a compatibility context. Vulkan presentation/swapchain rendering, native Xorg/GLX and Wayland/GBM integration and physical HDMI remain separate tasks.
+
+
+## R35 hardware multimedia — Tegra210 target repair
+
+The video stack uses **only R35.6.5 multimedia userspace**. It does not install a legacy R32 codec stack or mix different NVIDIA driver releases. The stock R32.7.6 board/engine firmware remains unchanged as in previous milestones.
+
+`video-sources.json` pins the NVIDIA R35 gstreamer, multimedia, multimedia-utils and nvsci packages by SHA-256. `video-library-manifest.json` selects the necessary libraries and their SONAME aliases. `video.nix` reuses the existing R35 compute/graphics drivers and CUDA runtime, patches ELF dependencies, and builds the reference MIT-licensed V4L2 plugin-path and VIC configuration-correction shims. The selected GStreamer elements are `nvvidconv`, `nvv4l2decoder`, `nvv4l2h264enc`, `nvv4l2h265enc`, and `nvjpegdec`. Nixpkgs GStreamer 1.26.11 and its normal plugins provide parsing and independent software references.
+
+### H.264 compatibility
+
+The original R35.6.5 H.264 encoder crashes on Tegra210. Diagnosis showed an internal allocation/registration mismatch: an architecture-specific branch skipped auxiliary-surface allocation although later encoder paths required it. `video-tests/patch-h264-t210.py` restores the existing checked allocator for this exact NVIDIA library build. It validates the full original ELF SHA-256 and expected instruction before modifying the private build copy; no installed binary is edited in place and no proprietary ELF is redistributed. The resulting package is named `35.6.5-t210.2`. The launcher rejects non-Tegra210 devices.
+
+**Use an explicit compatible H.264 preset: `preset-level=4` (SlowPreset).** Baseline, Main and High profiles all passed the 720p inter-frame correctness check with this preset; High also passed at 1080p. The original UltraFast/Fast settings produced visibly incorrect P-frame luma on Baseline/Main, even after the allocation fix. Baseline MediumPreset passed at 720p, and High also passed with the original preset in a separate experiment. The current conservative acceptance configuration is SlowPreset, not an assertion that every hardware preset and control is fixed. The vendor plugin's native property defaults have not been rewritten; callers must request a validated preset.
+
+Example (synthetic input, H.264 High, valid inter-frames):
+
+```sh
+nano-r35-video gst-launch-1.0 videotestsrc num-buffers=60 ! \
+  'video/x-raw,format=I420,width=1920,height=1080,framerate=30/1' ! \
+  nvvidconv ! 'video/x-raw(memory:NVMM),format=I420' ! \
+  nvv4l2h264enc profile=4 preset-level=4 bitrate=8000000 ! \
+  h264parse ! filesink location=test.h264
+```
+
+The launcher sets process-local library and plugin search paths, a distinct GStreamer registry, the R35 EGL manifest and the two compatibility shims. It does not install global library overrides. The existing `video` group receives access to just the five codec/VIC nodes. No camera stack, daemon, physical camera access, firmware update or desktop service is enabled.
+
+### Reproduce hardware checks
+
+```sh
+nano-video-check all
+NANO_VIDEO_TEST_SIZE=1080p nano-video-check h264
+NANO_VIDEO_H264_PROFILE=baseline nano-video-check h264
+NANO_VIDEO_H264_PROFILE=main nano-video-check h264
+```
+
+The default test uses High profile and SlowPreset for H.264. All 12 synthetic raw frames are compared, each plane independently, against independently decoded or source frames. The H.264 stream test inspects the actual SPS profile and slice types; a test that produces only I-frames cannot masquerade as working inter-frame encoding. Codec/VIC runtime-power counters must increase and every NVIDIA library loaded must come from the pinned target-version packages (including the NVIDIA V4L2 codec plugin on encode/decode). These are short correctness tests, not a sustained throughput/codec-conformance claim. A cold first NVDEC open may wait on the vendor kernel's firmware fallback; the probe bounds discovery/pipeline time.
+
+Flake outputs: `video-libraries`, `video-r35`, `video-check`. CSI cameras, physical display presentation and other vendor multimedia elements remain unvalidated.

@@ -24,7 +24,7 @@ This package supports JetPack 5, 6, and 7. It works with NVIDIA's developer kits
 
 The Jetson Nano, TX2, and TX1 devices are _not_ supported, since support for them was dropped upstream in JetPack 5.
 
-This fork has an [experimental original Jetson Nano P3450 B01 bring-up](experimental/jetson-nano/README.md) with a separate NixOS image, CUDA 11.4/TensorRT stack and headless EGL/OpenGL/Vulkan. It is not integrated into the supported device modules above.
+This fork has an [experimental original Jetson Nano P3450 B01 bring-up](experimental/jetson-nano/README.md) with a separate NixOS image, CUDA 11.4/TensorRT stack, headless EGL/OpenGL/Vulkan, and R35 hardware video codecs. It is not integrated into the supported device modules above.
 
 ## Getting started
 

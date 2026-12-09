@@ -1,0 +1,246 @@
+[
+  {
+    "aliases": [
+      "libgstnvcustomhelper.so"
+    ],
+    "directory": "lib",
+    "name": "libgstnvcustomhelper.so.1.0.0",
+    "package": "nvidia-l4t-gstreamer",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libgstnvcustomhelper.so.1.0.0"
+  },
+  {
+    "aliases": [
+      "libgstnvdsseimeta.so"
+    ],
+    "directory": "lib",
+    "name": "libgstnvdsseimeta.so.1.0.0",
+    "package": "nvidia-l4t-gstreamer",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libgstnvdsseimeta.so.1.0.0"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libgstnvexifmeta.so",
+    "package": "nvidia-l4t-gstreamer",
+    "path": "usr/lib/aarch64-linux-gnu/libgstnvexifmeta.so"
+  },
+  {
+    "aliases": [],
+    "directory": "plugins",
+    "name": "libgstnvjpeg.so",
+    "package": "nvidia-l4t-gstreamer",
+    "path": "usr/lib/aarch64-linux-gnu/gstreamer-1.0/libgstnvjpeg.so"
+  },
+  {
+    "aliases": [],
+    "directory": "plugins",
+    "name": "libgstnvvidconv.so",
+    "package": "nvidia-l4t-gstreamer",
+    "path": "usr/lib/aarch64-linux-gnu/gstreamer-1.0/libgstnvvidconv.so"
+  },
+  {
+    "aliases": [],
+    "directory": "plugins",
+    "name": "libgstnvvideo4linux2.so",
+    "package": "nvidia-l4t-gstreamer",
+    "path": "usr/lib/aarch64-linux-gnu/gstreamer-1.0/libgstnvvideo4linux2.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvbuf_fdmap.so.1.0.0",
+    "package": "nvidia-l4t-multimedia-utils",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvbuf_fdmap.so.1.0.0"
+  },
+  {
+    "aliases": [
+      "libnvbufsurface.so"
+    ],
+    "directory": "lib",
+    "name": "libnvbufsurface.so.1.0.0",
+    "package": "nvidia-l4t-multimedia-utils",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvbufsurface.so.1.0.0"
+  },
+  {
+    "aliases": [
+      "libnvbufsurftransform.so"
+    ],
+    "directory": "lib",
+    "name": "libnvbufsurftransform.so.1.0.0",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvbufsurftransform.so.1.0.0"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvddk_vic.so",
+    "package": "nvidia-l4t-core",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvddk_vic.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvjpeg.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvjpeg.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvmedia.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvmedia.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvmedia_2d.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvmedia_2d.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvmm.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvmm.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvmm_utils.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvmm_utils.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvmmlite.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvmmlite.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvmmlite_image.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvmmlite_image.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvmmlite_utils.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvmmlite_utils.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvmmlite_video.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvmmlite_video.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvparser.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvparser.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvrm_stream.so",
+    "package": "nvidia-l4t-core",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvrm_stream.so"
+  },
+  {
+    "aliases": [
+      "libnvscibuf.so"
+    ],
+    "directory": "lib",
+    "name": "libnvscibuf.so.1",
+    "package": "nvidia-l4t-nvsci",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvscibuf.so.1"
+  },
+  {
+    "aliases": [
+      "libnvscicommon.so"
+    ],
+    "directory": "lib",
+    "name": "libnvscicommon.so.1",
+    "package": "nvidia-l4t-nvsci",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvscicommon.so.1"
+  },
+  {
+    "aliases": [
+      "libnvscisync.so"
+    ],
+    "directory": "lib",
+    "name": "libnvscisync.so.1",
+    "package": "nvidia-l4t-nvsci",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvscisync.so.1"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvtvmr.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvtvmr.so"
+  },
+  {
+    "aliases": [
+      "libv4l2.so.0",
+      "libv4l2.so.0.0.999999"
+    ],
+    "directory": "lib",
+    "name": "libnvv4l2.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvv4l2.so"
+  },
+  {
+    "aliases": [
+      "libv4lconvert.so.0",
+      "libv4lconvert.so.0.0.999999"
+    ],
+    "directory": "lib",
+    "name": "libnvv4lconvert.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvv4lconvert.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvvic.so",
+    "package": "nvidia-l4t-core",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvvic.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvvideo.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvvideo.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libnvvideoencode_ppe.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libnvvideoencode_ppe.so"
+  },
+  {
+    "aliases": [],
+    "directory": "lib",
+    "name": "libtegrav4l2.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libtegrav4l2.so"
+  },
+  {
+    "aliases": [],
+    "directory": "v4l2",
+    "name": "libv4l2_nvvideocodec.so",
+    "package": "nvidia-l4t-multimedia",
+    "path": "usr/lib/aarch64-linux-gnu/tegra/libv4l2_nvvideocodec.so"
+  }
+]

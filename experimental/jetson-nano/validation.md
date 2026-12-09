@@ -1,4 +1,4 @@
-# Hardware validation record — 2026-12-08
+# Hardware validation record — 2026-12-08 to 2026-12-09
 
 These are the results obtained on an original Jetson Nano 4 GB P3450, B01. They are test results, not a claim of NVIDIA official support or exhaustive production qualification.
 
@@ -7,7 +7,7 @@ These are the results obtained on an original Jetson Nano 4 GB P3450, B01. They 
 - All 27 reference patches applied to pinned R35.6.0 kernel. GCC 13.4.0 cross-build produced 1,101 modules; checked the 5.10.216-tegra release, nvgpu vermagic, nvmap dependency, both B01 DTBs, EMC phandle 0x21 and output checksums.
 - Built initial ARM64 NixOS 26.05 rootfs with legacy ext4 features; filesystem fsck succeeded, extlinux paths, kernel, initrd, primary DTB and raw XUSB firmware were checked. Verified all 13 stock boot partition bytes and rootfs bytes after writing the authorized microSD.
 - Actual hardware boot succeeded with the R32.7.6 boot firmware untouched. Linux 5.10.216-tegra and T210/B01 compatible strings were reported. USB networking and key-authenticated SSH worked. The legacy iptables firewall change was tested, activated with a fallback timer and saved.
-- Physical Ethernet, CSI, hardware video, display, and desktop graphics have not been validated on this NixOS port.
+- At initial boot, physical Ethernet, CSI, hardware video, display, and desktop graphics remained unvalidated. The following milestones add headless graphics and hardware multimedia.
 
 ## CUDA 11.4
 
@@ -61,4 +61,35 @@ Results after reboot, as non-root, with no DISPLAY/WAYLAND_DISPLAY, LD_LIBRARY_P
 
 The graphics probes identified the NVIDIA Tegra X1 (nvgpu) integrated GPU, not a software renderer. Vulkan reports loader 1.4.341, driver API 1.3.212 and driver 35.6.5. API version reporting and these tests do not establish exhaustive conformance. Desktop OpenGL used a compatibility context; EGL tests check offscreen rendering and CUDA coexistence, not CUDA-GL interop. Vulkan graphics drew to an offscreen attachment and did not exercise swapchain presentation.
 
-Final boot status: generation 6, changed boot ID, system `running`, zero failed units, SSH/firewall/DHCP/USB gadget active. Display-controller nodes have video-group permissions applied automatically at boot. 4.9 GiB used, 50 GiB free, GPU approximately 28 C after the short tests. Generations 1–5 retained. No firmware reflash. Window-system integration and physical display output, multimedia and CSI camera remain unvalidated.
+Final boot status: generation 6, changed boot ID, system `running`, zero failed units, SSH/firewall/DHCP/USB gadget active. Display-controller nodes have video-group permissions applied automatically at boot. 4.9 GiB used, 50 GiB free, GPU approximately 28 C after the short tests. Generations 1–5 retained. No firmware reflash. Window-system integration, physical display output and CSI camera remain unvalidated. Multimedia is covered in the next milestone.
+
+
+## R35.6.5 hardware multimedia milestone — 2026-12-09
+
+Generation 7 adds only the target R35.6.5 multimedia stack to the existing R35 compute and graphics libraries (GStreamer 1.26.11). The original R35 H.264 encoder's Tegra210 allocation mismatch is corrected at package build time; the patch is guarded by the exact vendor library hash and expected instruction. The build resolved all ELF dependencies. The launcher isolates search paths and limits the compatibility stack to Tegra210. No legacy R32 multimedia package was installed, and the stock R32.7.6 firmware was untouched.
+
+All six 720p hardware tests passed as the ordinary user after the generation-7 reboot, with twelve synthetic frames checked against independent source or software-decode references. These are observed correctness results, not throughput benchmarks:
+
+| Check | Engine active-time increase | Result |
+|---|---:|---|
+| VIC raw I420 round trip | 343 ms | All 12 YUV frames exact |
+| NVDEC H.264 | 282 ms | All 12 YUV frames exact |
+| NVDEC H.265 | 284 ms | All 12 YUV frames exact |
+| NVENC H.265 | 131 ms | Y/U/V PSNR 50.9/58.2/58.5 dB |
+| NVJPG decode | 280 ms | Y/U/V PSNR 50.4/52.5/54.4 dB |
+| NVENC H.264 High, SlowPreset | 135 ms | Y/U/V PSNR 51.5/63.3/63.4 dB; one I-frame and eleven P-frames |
+
+Every hardware pipeline exited successfully, hardware runtime-power activity increased, and mapped-library checks confirmed the intended R35-only NVIDIA libraries. The H.264 checker also verified the actual SPS profile and inter-frame slice types.
+
+Additional tests passed before activating generation 7:
+
+| H.264 mode (all with preset-level=4) | Profile ID | I/P frames | Y/U/V PSNR (dB) |
+|---|---:|---|---|
+| 720p Baseline | 66 | 1/11 | 49.7/60.4/61.4 |
+| 720p Main | 77 | 1/11 | 51.5/63.3/63.4 |
+| 1080p High | 100 | 1/11 | 38.2/48.8/48.5 |
+
+**Known limitation:** Baseline and Main in the original UltraFast/Fast presets produced incorrect P-frame luma. SlowPreset (explicit `preset-level=4`) passed all three tested profiles. The patch does not change the plugin's preset property defaults or establish correctness for untested controls, resolutions, formats, or long-running streams. A cold first decoder discovery can be delayed by the existing kernel firmware fallback. See [the multimedia recipe and tests](image/README.md#r35-hardware-multimedia--tegra210-target-repair).
+
+
+Final acceptance: booted generation 7 with a new boot ID, kernel 5.10.216-tegra, system `running`, zero failed units, SSH/firewall/DHCP/USB gadget active and all five multimedia device nodes automatically accessible to the video group. Existing CUDA driver/runtime, cuBLAS/cuDNN, Vulkan graphics rendering and all four TensorRT FP32/FP16-enabled build/reload output checks passed after reboot. The APP filesystem uses 5.8 GiB with 49 GiB free, GPU temperature was 33.5 C after the tests. Generations 1–6 remain available for rollback. All three new flake package derivations evaluated from the sanitized source, matching the built derivations. No legacy multimedia closure, proprietary binaries, runtime logs or credentials are included in the fork.

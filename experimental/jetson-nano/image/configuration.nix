@@ -4,7 +4,7 @@ let
   nanoFirmware = import ./firmware.nix { inherit lib pkgs; };
   dtbName = "tegra210-p3448-0000-p3449-0000-b00-r35.dtb";
 in {
-  imports = [ (modulesPath + "/installer/sd-card/sd-image.nix") ./cuda11-module.nix ./graphics-module.nix ];
+  imports = [ (modulesPath + "/installer/sd-card/sd-image.nix") ./cuda11-module.nix ./graphics-module.nix ./video-module.nix ];
   nixpkgs.hostPlatform = "aarch64-linux";
   nixpkgs.config.allowUnfree = true;
   system.stateVersion = "26.05";

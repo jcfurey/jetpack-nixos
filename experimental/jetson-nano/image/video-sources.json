@@ -1,0 +1,22 @@
+{
+  "nvidia-l4t-gstreamer": {
+    "sha256": "be08cb606da6b319b9dc1207cd05aa600f41c028af1c0a27abe940942390efd1",
+    "url": "https://repo.download.nvidia.com/jetson/t194/pool/main/n/nvidia-l4t-gstreamer/nvidia-l4t-gstreamer_35.6.5-20260701022834_arm64.deb",
+    "version": "35.6.5-20260701022834"
+  },
+  "nvidia-l4t-multimedia": {
+    "sha256": "9d3e4466fb9b73ca1ea9738cea4497e553d3fa9b9ae85e058fd7e9105dab4f6e",
+    "url": "https://repo.download.nvidia.com/jetson/t194/pool/main/n/nvidia-l4t-multimedia/nvidia-l4t-multimedia_35.6.5-20260701022834_arm64.deb",
+    "version": "35.6.5-20260701022834"
+  },
+  "nvidia-l4t-multimedia-utils": {
+    "sha256": "1b0a81fce90cd6576caa707cbfecbeed5239dccb7e7df887c2d5355a82bcabf4",
+    "url": "https://repo.download.nvidia.com/jetson/t194/pool/main/n/nvidia-l4t-multimedia-utils/nvidia-l4t-multimedia-utils_35.6.5-20260701022834_arm64.deb",
+    "version": "35.6.5-20260701022834"
+  },
+  "nvidia-l4t-nvsci": {
+    "sha256": "e3995470226231de918e68d95f00b1d01781b7cfe6c2744846d0190ab5cdf856",
+    "url": "https://repo.download.nvidia.com/jetson/t194/pool/main/n/nvidia-l4t-nvsci/nvidia-l4t-nvsci_35.6.5-20260701022834_arm64.deb",
+    "version": "35.6.5-20260701022834"
+  }
+}

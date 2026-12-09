@@ -16,15 +16,16 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | cuBLAS 11.6.6, cuDNN 8.6 and C++ inference SDK | PASS |
 | TensorRT 8.5.2 ONNX engine build, inference and serialized engine reload | PASS |
 | Headless EGL 1.5, OpenGL ES 3.2, OpenGL 4.6, Vulkan 1.3 compute and rendering | PASS |
-| Window-system presentation (X11/GLX/Wayland), hardware video codecs, CSI | Not yet ported/validated |
+| R35.6.5 VIC, NVDEC, NVENC H.264/H.265 and JPEG decode | PASS (H.264 uses compatible preset) |
+| Window-system presentation (X11/GLX/Wayland), CSI | Not yet ported/validated |
 | Full integration into upstream jetpack-nixos modules | Pending |
 
-The latest tested NixOS generation is generation 6; previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
+The latest tested NixOS generation is generation 7; previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
 
 ## Layout
 
 - [port/](port/README.md): pinned cross-build recipe for the kernel, 1,101 in-tree modules and both reference B01 device trees.
-- [image/](image/README.md): NixOS root filesystem flake, legacy ext4 image assembly, board firmware, CUDA and inference packages, and executable correctness tests.
+- [image/](image/README.md): NixOS root filesystem flake, legacy ext4 image assembly, board firmware, CUDA, inference, graphics and multimedia packages, and executable correctness tests.
 
 This is a source-only checkpoint. Compile the kernel bundle locally, supply your own SSH public key and console password hash, and let Nix fetch the pinned NVIDIA packages. No proprietary binaries, kernel build artifacts, boot images, device credentials, or machine-local logs are distributed in this branch. The exact patch series is fetched from its pinned source and is not vendored.
 
