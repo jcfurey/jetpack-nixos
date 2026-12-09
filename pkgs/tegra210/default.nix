@@ -1,0 +1,26 @@
+# Original Nano uses exactly the board-tested R35.6.5 stack. Do not select
+# the standard R35.7/R36/R39 scopes or advertise arbitrary CUDA packages.
+{ pkgs, cudaHostCC }:
+let
+  inherit (pkgs) lib;
+  image = ../../experimental/jetson-nano/image;
+  cuda11 = import (image + "/cuda11.nix") { inherit pkgs lib cudaHostCC; };
+  inference = import (image + "/inference.nix") { inherit pkgs lib cuda11; };
+  graphics = import (image + "/graphics.nix") { inherit pkgs lib cuda11; };
+  video = import (image + "/video.nix") { inherit pkgs lib cuda11 graphics; };
+  display = import (image + "/display.nix") { inherit pkgs lib cuda11 graphics; };
+  desktop = import (image + "/desktop.nix") { inherit pkgs lib cuda11 graphics display; };
+  camera = import (image + "/camera.nix") { inherit pkgs lib cuda11 graphics video; };
+in
+{
+  inherit cudaHostCC cuda11 inference graphics video display desktop camera;
+  socType = "t210";
+  gpuDriver = "nvgpu";
+  cudaCapabilities = [ "5.3" ];
+  # JetPack compatibility major, not an official NVIDIA JetPack release
+  # supporting Tegra210. The exact component versions are recorded below.
+  jetpackMajorMinorPatchVersion = "5";
+  l4tMajorMinorPatchVersion = "35.6.5";
+  cudaMajorMinorPatchVersion = "11.4.315";
+  firmware = import (image + "/firmware.nix") { inherit pkgs lib; };
+}

@@ -1,11 +1,11 @@
 # Optional desktop test configuration. The stable nano-b01 flake output
 # remains headless. This legacy Xorg is not an enabled production desktop.
-{ config, pkgs, lib, cudaHostCC, ... }:
+{ config, pkgs, lib, cudaHostCC, ... }@args:
 let
-  cuda11 = import ./cuda11.nix { inherit lib pkgs cudaHostCC; };
-  graphics = import ./graphics.nix { inherit lib pkgs cuda11; };
-  display = import ./display.nix { inherit lib pkgs cuda11 graphics; };
-  desktop = import ./desktop.nix { inherit lib pkgs cuda11 graphics display; };
+  cuda11 = args.nanoJetpack.cuda11 or (import ./cuda11.nix { inherit lib pkgs cudaHostCC; });
+  graphics = args.nanoJetpack.graphics or (import ./graphics.nix { inherit lib pkgs cuda11; });
+  display = args.nanoJetpack.display or (import ./display.nix { inherit lib pkgs cuda11 graphics; });
+  desktop = args.nanoJetpack.desktop or (import ./desktop.nix { inherit lib pkgs cuda11 graphics display; });
 in {
   services.xserver = {
     enable = true;

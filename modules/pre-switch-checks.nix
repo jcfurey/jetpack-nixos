@@ -51,7 +51,7 @@ in
     '';
   };
 
-  config = lib.mkIf cfg.enable (lib.mkMerge [
+  config = lib.mkIf (cfg.enable && cfg.som != "nano") (lib.mkMerge [
     # Prevent switching to a NixOS generation built for a lower L4T
     # version than the currently running firmware. Downgrading
     # requires re-flashing the device.

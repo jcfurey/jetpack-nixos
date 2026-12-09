@@ -1,7 +1,7 @@
-{ pkgs, lib, cudaHostCC, ... }:
+{ pkgs, lib, cudaHostCC, ... }@args:
 let
-  cuda11 = import ./cuda11.nix { inherit pkgs lib cudaHostCC; };
-  graphics = import ./graphics.nix { inherit pkgs lib cuda11; };
+  cuda11 = args.nanoJetpack.cuda11 or (import ./cuda11.nix { inherit pkgs lib cudaHostCC; });
+  graphics = args.nanoJetpack.graphics or (import ./graphics.nix { inherit pkgs lib cuda11; });
 in {
   # The compute driver remains the primary NixOS graphics package. Add the
   # R35 graphics vendor libraries and ICD manifests to the same driver link.

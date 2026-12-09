@@ -1,4 +1,4 @@
-overlay:
+{ overlay, nanoOverlay }:
 { options
 , config
 , lib
@@ -81,6 +81,7 @@ in
     ./devices.nix
     ./flash-script.nix
     ./graphics.nix
+    (import ./nano.nix { inherit nanoOverlay; })
     ./nvargus-daemon.nix
     ./nvfancontrol.nix
     ./nvidia-container-toolkit.nix
@@ -119,6 +120,7 @@ in
         # The "generic" value signals that jetpack-nixos should try to maximize compatility across all varisnts. This may lead
         type = types.enum [
           "generic"
+          "nano"
           "orin-agx"
           "orin-agx-industrial"
           "orin-nx"
@@ -199,7 +201,7 @@ in
 
       firmwarePkgs = mkOption {
         type = types.raw;
-        default = if readOnlyNixpkgs then mkFirmwarePkgs pkgs else pkgs.nvidia-jetpack;
+        default = if cfg.som == "nano" then { inherit (pkgs.nvidia-jetpack) firmware; } else if readOnlyNixpkgs then mkFirmwarePkgs pkgs else pkgs.nvidia-jetpack;
         defaultText = lib.literalMD "`pkgs.nvidia-jetpack` when this configuration instantiates Nixpkgs, otherwise a separate package set built from `firmwarePkgsExtensions`";
         readOnly = true;
         description = ''
@@ -216,7 +218,7 @@ in
 
       flasherFirmwarePkgs = mkOption {
         type = types.raw;
-        default = if readOnlyNixpkgs then mkFirmwarePkgs cfg.flasherPkgs else cfg.flasherPkgs.nvidia-jetpack;
+        default = if cfg.som == "nano" then { } else if readOnlyNixpkgs then mkFirmwarePkgs cfg.flasherPkgs else cfg.flasherPkgs.nvidia-jetpack;
         defaultText = lib.literalMD "`firmwarePkgs`, built for `flasherPkgs`";
         readOnly = true;
         description = ''
@@ -228,7 +230,7 @@ in
 
       flasherPkgs = mkOption {
         type = options.nixpkgs.pkgs.type;
-        default = pkgs.pkgsForJetsonFlashing;
+        default = if cfg.som == "nano" then throw "Original Jetson Nano uses stock R32 firmware; JetPack NixOS flashing is not supported." else pkgs.pkgsForJetsonFlashing;
         defaultText = lib.literalExpression "pkgs.pkgsForJetsonFlashing";
         # A package set without the jetpack-nixos overlay gets this
         # configuration's overlays appended, as before.
@@ -256,7 +258,7 @@ in
     };
   };
 
-  config = mkIf cfg.enable (lib.mkMerge [
+  config = mkIf (cfg.enable && cfg.som != "nano") (lib.mkMerge [
     {
       assertions = [
         {

@@ -1,12 +1,12 @@
 # An explicitly named test configuration, not imported by the default board.
 # Keep external sensors, ISP and the Argus service disabled.
-{ pkgs, lib, cudaHostCC, ... }:
+{ pkgs, lib, cudaHostCC, ... }@args:
 let
-  cuda11 = import ./cuda11.nix { inherit pkgs lib cudaHostCC; };
-  graphics = import ./graphics.nix { inherit pkgs lib cuda11; };
-  video = import ./video.nix { inherit pkgs lib cuda11 graphics; };
-  camera = import ./camera.nix { inherit pkgs lib cuda11 graphics video; };
-  nanoKernel = import ./prebuilt-kernel.nix { inherit pkgs lib; };
+  cuda11 = args.nanoJetpack.cuda11 or (import ./cuda11.nix { inherit pkgs lib cudaHostCC; });
+  graphics = args.nanoJetpack.graphics or (import ./graphics.nix { inherit pkgs lib cuda11; });
+  video = args.nanoJetpack.video or (import ./video.nix { inherit pkgs lib cuda11 graphics; });
+  camera = args.nanoJetpack.camera or (import ./camera.nix { inherit pkgs lib cuda11 graphics video; });
+  nanoKernel = args.nanoKernel or (import ./prebuilt-kernel.nix { inherit pkgs lib; });
   dtbName = "tegra210-p3448-0000-p3449-0000-b00-r35.dtb";
   tpgDtb = pkgs.runCommand "nano-b01-tpg-dtbs" {
     nativeBuildInputs = [ pkgs.dtc ];
@@ -22,7 +22,7 @@ let
     done
   '';
   tpgModule = pkgs.runCommand "nano-t210-tpg-module" {
-    src = ./tpg-bundle;
+    src = args.tpgBundle or ./tpg-bundle;
     meta.license = lib.licenses.gpl2Only;
   } ''
     (cd "$src" && sha256sum --quiet -c SHA256SUMS)

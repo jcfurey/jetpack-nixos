@@ -1,6 +1,6 @@
-{ pkgs, lib, cudaHostCC, ... }:
-let cuda11 = import ./cuda11.nix { inherit pkgs lib cudaHostCC; };
-    inference = import ./inference.nix { inherit pkgs lib cuda11; };
+{ pkgs, lib, cudaHostCC, ... }@args:
+let cuda11 = args.nanoJetpack.cuda11 or (import ./cuda11.nix { inherit pkgs lib cudaHostCC; });
+    inference = args.nanoJetpack.inference or (import ./inference.nix { inherit pkgs lib cuda11; });
 in {
   # NixOS's driver path allows CUDA jobs to find the actual libcuda, not
   # the CUDA toolkit's link-time stub. No graphics desktop or nouveau.

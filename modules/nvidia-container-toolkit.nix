@@ -16,7 +16,7 @@ in
     (mkRenamedOptionModule [ "hardware" "nvidia-jetpack" "container-toolkit" "enable" ] [ "hardware" "nvidia-container-toolkit" "enable" ])
   ];
 
-  config = mkIf cfg.enable (mkMerge [
+  config = mkIf (cfg.enable && cfg.som != "nano") (mkMerge [
     {
       hardware.nvidia-container-toolkit.enable = mkDefault (
         with config.virtualisation; docker.enable && docker.enableNvidia || podman.enable && podman.enableNvidia

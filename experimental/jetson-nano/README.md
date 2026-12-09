@@ -24,9 +24,19 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | Optional Xfce/LightDM desktop and ABI-compatible input | Hardware Xfce session (SSH-authenticated) and HDMI greeter PASS; physical user login/USB input pending |
 | HDMI DPMS blank/wake | PASS (short greeter cycle) |
 | Wayland, physical CSI sensors / Bayer / ISP | Not yet validated |
-| Full integration into upstream jetpack-nixos modules | Pending |
+| Main jetpack-nixos module/backend selection | Integrated in this fork; headless hardware regression PASS; optional variants built/staged |
 
 Electrical protection alarms were observed with host-USB power. After switching to regulated 5 V barrel power, the desktop closure transfer, activation, HDMI greeter and short DPMS cycle recorded no OC alarms. This is not a sustained load guarantee. The known-good default multimedia generation is generation 7; the separate sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
+
+## Main module entrypoint
+
+The original Nano now selects a dedicated backend through the root flake's
+`nixosModules.default`: set `hardware.nvidia-jetpack.som = "nano"` and supply
+the checked kernel bundle with `nano.kernelBundle`. The optional
+`nano.desktop.enable`, `nano.usbGadget.enable`, and
+`nano.sensorlessCamera` options reuse the independently tested recipes in
+this directory. See the [main module configuration example](../../README.md#original-jetson-nano-experimental).
+The separate image flake remains available for baseline/fallback builds.
 
 ## Layout
 

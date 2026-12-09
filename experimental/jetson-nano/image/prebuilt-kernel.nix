@@ -1,4 +1,4 @@
-{ lib, pkgs }:
+{ lib, pkgs, kernelBundle ? ./kernel-bundle }:
 # The kernel bundle has already been cross-compiled and verified on the host.
 # Repackaging avoids a second, expensive emulated kernel compilation. It is
 # sufficient for an initial boot with in-tree modules; no external modules yet.
@@ -8,7 +8,7 @@ lib.makeOverridable ({ features ? {}, kernelPatches ? [], randstructSeed ? "" }:
   pkgs.stdenvNoCC.mkDerivation {
     pname = "linux-tegra210-b01-prebuilt";
     version = "5.10.216";
-    src = ./kernel-bundle;
+    src = kernelBundle;
     outputs = [ "out" "modules" "dev" ];
     dontUnpack = true;
     dontFixup = true;
@@ -30,7 +30,7 @@ lib.makeOverridable ({ features ? {}, kernelPatches ? [], randstructSeed ? "" }:
       commonMakeFlags = [];
       moduleBuildDependencies = [];
       stdenv = pkgs.stdenv;
-      configfile = ./kernel-bundle/config;
+      configfile = if builtins.isPath kernelBundle then kernelBundle + "/config" else "${kernelBundle}/config";
     };
     meta = {
       description = "Prebuilt downstream Tegra210 kernel for Nano B01 bring-up";

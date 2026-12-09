@@ -244,7 +244,7 @@ in
     };
   };
 
-  config = mkIf config.hardware.nvidia-jetpack.enable (lib.mkMerge [
+  config = mkIf (config.hardware.nvidia-jetpack.enable && config.hardware.nvidia-jetpack.som != "nano") (lib.mkMerge [
     {
       assertions = [
         {

@@ -199,3 +199,22 @@ The second trial passed:
 | Power | Zero OC alarms; 34 C CPU and 32 C GPU following rendering |
 
 The bounded user service exited successfully. The isolated SSH-launched session logged keyring/sleep-inhibition and compositing-manager warnings; no privilege or device permissions were broadened, and compositor acceleration, session power policy and graphical PAM login are not established by this test. After stopping Xorg, all four desktop processes, X socket/lock and temporary authority/home files were gone. Generation 7 was restored, core services active, zero failed units, 47 GiB free. At 6,519 seconds of uptime there were zero OC events since boot. The final corrected candidate remains GC-rooted locally for the physical login and USB input tests.
+
+
+## Main-module integration — 2026-12-09
+
+The root flake now recognizes `som = "nano"` as Tegra210/SM 5.3 (distinct from Orin Nano), selects the exact R35.6.5 userspace and isolated CUDA 11.4 compiler backend through `lib.nixpkgsArgsFor`, and provides `hardware.nvidia-jetpack.nano.kernelBundle`, optional USB ECM, desktop and sensorless-camera options. The independently tested source recipes are shared, not duplicated. The legacy extlinux path uses the user's explicit APP PARTUUID; `nixosModules.nanoSDImage` exposes the legacy-compatible APP rootfs as `system.build.nanoRootfs` for the documented assembly workflow; the generic SD image is not suitable. The package selection does not enable global Nixpkgs CUDA support. Main-module UEFI/capsule updates, flashing/fusing outputs and inappropriate NVIDIA/OP-TEE/power services are excluded for Nano.
+
+| Integration/evaluation check | Result |
+|---|---|
+| Main module native ARM64 base, desktop and sensorless CSI system builds | PASS, including the explicitly supplied checked kernel/TPG bundles |
+| Root `checks.x86_64-linux.nanoModule` | Built; positive module selection, read-only Nixpkgs, opt-in USB/desktop/TPG and rootfs output; rejection of unsupported JP6/carrier/firmware update/global CUDA/missing TPG bundle |
+| Root exports | All 27 Nano package derivation paths match the standalone image flake exactly |
+| Standalone fallback | All three original image configurations still evaluate |
+| Existing root configurations | Identical toplevel derivation paths before/after for Xavier NX JP5, Orin Nano JP5/6/7, Thor AGX and Orin AGX read-only Nixpkgs; no hardware tests on those other boards |
+| Boot artifacts | Integrated base kernel, DTB, initrd and kernel-params exactly match generation 7; previously validated optional variants' kernel/DTB/initrd and selected executables match too |
+| Legacy rootfs | 6.3 GiB APP ext4 image built, clean read-only e2fsck, stock-compatible features and absolute /boot/nixos/ paths in extlinux.conf |
+
+Transferred a checked 13-path (3.3 MiB compressed) delta to the physical Nano and temporarily enabled the main-module base via `switch-to-configuration test`, with an automatic rollback timer and generation 7 still the boot default. SSH, legacy firewall, interface-local DHCP and USB gadget units were identical to generation 7. The following tests passed as the ordinary user: CUDA driver/runtime, nvcc-generated SM 5.3 kernel, cuBLAS/cuDNN, EGL headless, Vulkan compute and offscreen graphics; all four TensorRT FP32/FP16-enabled build/reload outputs; the full R35 VIC, H.264/H.265 NVDEC/NVENC and JPEG suite, including the exact target-version H.264 correction and SlowPreset inter-frame check. No overcurrent alarms occurred; the system was running with zero failed units before and after restoration of generation 7.
+
+All three integrated closures are retained on the board by dedicated GC roots (base, desktop and TPG); the two optional integrated variants were imported as a 29-path (6.7 MiB compressed) delta and closure-verified, not activated or reboot-tested separately. The rootfs image passed read-only inspection on the host only. No SD reflash, firmware writes, boot-profile change or new power limit. At 8,064 seconds of barrel-powered uptime there were zero OC alarms and 47 GiB free on the card. Physical graphical login/USB input, real CSI sensors, HDMI audio, a conventional source-built kernel development package, general Nixpkgs CUDA support and a separate boot test of the integrated generation remain follow-on work.

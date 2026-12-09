@@ -49,7 +49,7 @@ in
     };
   };
 
-  config = mkIf cfg.enable {
+  config = mkIf (cfg.enable && cfg.som != "nano") {
     # If NixOS has been configured with CUDA support, add additional assertions to make sure CUDA packages
     # being built have a chance of working.
     assertions =

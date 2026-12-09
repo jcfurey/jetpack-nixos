@@ -42,7 +42,7 @@ let
   partitionTemplateDirectory = if cfg.majorVersion == "5" then "t186ref" else "generic";
 in
 {
-  config = lib.mkIf cfg.enable (lib.mkMerge [{
+  config = lib.mkIf (cfg.enable && cfg.som != "nano") (lib.mkMerge [{
     # Generic installer-style configs do not identify a concrete SoM, and
     # some Jetson packages behind nvpmodel require one during evaluation.
     services.nvpmodel.enable = mkIf (cfg.som != "generic") (mkDefault true);

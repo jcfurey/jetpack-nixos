@@ -21,7 +21,7 @@ in
     };
   };
 
-  config = mkIf cfg.enable {
+  config = mkIf (cfg.enable && !(config.hardware.nvidia-jetpack.enable && config.hardware.nvidia-jetpack.som == "nano")) {
     systemd.services.nvfancontrol = mkIf cfg.enable {
       enable = true;
       description = "NV Fan control";

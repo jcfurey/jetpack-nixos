@@ -31,7 +31,7 @@ in
     };
   };
 
-  config = mkIf cfg.enable (lib.mkMerge [
+  config = mkIf (cfg.enable && cfg.som != "nano") (lib.mkMerge [
     {
       boot.blacklistedKernelModules = [ "nouveau" ];
 

@@ -4,6 +4,15 @@
 
 let
   socs = {
+    t210 = {
+      # Original Nano (Maxwell), not Orin Nano.
+      family = "t21x";
+      chipId = "0x21";
+      pkcListChipId = null;
+      gpuDriver = "nvgpu";
+      cudaCapability = "5.3";
+    };
+
     t194 = {
       # Xavier
       family = "t19x";
@@ -40,6 +49,7 @@ let
   socTypeForSom =
     som:
     if som == null || som == "generic" then null
+    else if som == "nano" then "t210"
     else if isThor som then "t264"
     else if isOrin som then "t234"
     else if isXavier som then "t194"

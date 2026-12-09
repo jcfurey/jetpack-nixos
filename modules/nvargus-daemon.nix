@@ -32,7 +32,7 @@ in
     };
   };
 
-  config = mkIf cfg.enable {
+  config = mkIf (cfg.enable && !(config.hardware.nvidia-jetpack.enable && config.hardware.nvidia-jetpack.som == "nano")) {
     systemd.services.nvargus-daemon = {
       enable = true;
       description = "Argus daemon";

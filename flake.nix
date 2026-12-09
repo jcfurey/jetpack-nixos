@@ -2,15 +2,27 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
 
+    # Used only by the tested Tegra210 CUDA 11.4 compiler wrapper.
+    nanoCuda11Compiler.url = "github:NixOS/nixpkgs/50ab793786d9de88ee30ec4e4c24fb4236fc2674";
+
     cuda-legacy = {
       url = "github:nixos-cuda/cuda-legacy";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { self, nixpkgs, cuda-legacy, ... }:
+  outputs = { self, nixpkgs, cuda-legacy, nanoCuda11Compiler, ... }:
     let
       inherit (nixpkgs) lib;
+
+      # Keep the board-tested legacy userspace independent of the existing
+      # CUDA overlay and JP5/6/7 scopes.
+      nanoPkgs = import nixpkgs {
+        system = "aarch64-linux";
+        config = { allowUnfree = true; cudaSupport = false; cudaCapabilities = [ "5.3" ]; };
+        overlays = [ self.overlays.nano ];
+      };
+      nanoJetpack = nanoPkgs.nvidia-jetpack;
 
       allSystems = [ "x86_64-linux" "aarch64-linux" ];
       forAllSystems = f: nixpkgs.lib.genAttrs allSystems (system: f {
@@ -178,7 +190,11 @@
         };
       };
 
-      nixosModules.default = import ./modules/default.nix self.overlays.default;
+      nixosModules.default = import ./modules/default.nix {
+        overlay = self.overlays.default;
+        nanoOverlay = self.overlays.nano;
+      };
+      nixosModules.nanoSDImage = import ./modules/nano-sd-image.nix;
 
       lib = {
         # `{ overlays, config }` for instantiating the Nixpkgs that a JetPack
@@ -186,11 +202,25 @@
         # only depends on these, so one package set can be shared by every
         # configuration with the same ones. See "Sharing a package set between
         # configurations" in README.md.
-        nixpkgsArgsFor = import ./nixpkgs-args.nix { inherit lib; overlay = self.overlays.default; };
+        nixpkgsArgsFor = import ./nixpkgs-args.nix {
+          inherit lib;
+          overlay = self.overlays.default;
+          nanoOverlay = self.overlays.nano;
+        };
 
         # The Jetson SoCs, and the SoC (e.g. "t234") of a
         # `hardware.nvidia-jetpack.som`, to choose a package set by SoM.
         inherit (import ./soc.nix { inherit lib; }) socs socTypeForSom;
+      };
+
+      # Deliberately not part of overlays.default: it selects a distinct
+      # validated userspace for the original Nano only.
+      overlays.nano = final: prev: {
+        nvidia-jetpack-nano = import ./pkgs/tegra210 {
+          pkgs = final;
+          cudaHostCC = (import nanoCuda11Compiler { system = final.stdenv.hostPlatform.system; }).gcc11;
+        };
+        nvidia-jetpack = final.nvidia-jetpack-nano;
       };
 
       overlays.default = final: prev:
@@ -231,6 +261,33 @@
           // flashScripts;
 
         aarch64-linux = {
+          nano-cuda11-driver = nanoJetpack.cuda11.driver;
+          nano-cuda11-toolkit = nanoJetpack.cuda11.toolkit;
+          nano-cuda11-check = nanoJetpack.cuda11.smokeTest;
+          nano-cuda11-compile-check = nanoJetpack.cuda11.compilerTest;
+          nano-cublas = nanoJetpack.inference.cublas;
+          nano-cudnn = nanoJetpack.inference.cudnn;
+          nano-tensorrt = nanoJetpack.inference.tensorrt;
+          nano-inference-check = nanoJetpack.inference.libsCheck;
+          nano-inference-dev-check = nanoJetpack.inference.devCheck;
+          nano-tensorrt-check = nanoJetpack.inference.trtCheck;
+          nano-graphics-driver = nanoJetpack.graphics.driver;
+          nano-egl-check = nanoJetpack.graphics.eglCheck;
+          nano-vulkan-check = nanoJetpack.graphics.vulkanCheck;
+          nano-vulkan-render-check = nanoJetpack.graphics.renderCheck;
+          nano-video-libraries = nanoJetpack.video.media;
+          nano-video-r35 = nanoJetpack.video.launcher;
+          nano-video-check = nanoJetpack.video.check;
+          nano-camera-runtime = nanoJetpack.camera.runtime;
+          nano-camera-r35 = nanoJetpack.camera.launcher;
+          nano-camera-check = nanoJetpack.camera.check;
+          nano-display-server = nanoJetpack.display.server;
+          nano-display-tools = nanoJetpack.display.tools;
+          nano-display-check = nanoJetpack.display.check;
+          nano-desktop-input = nanoJetpack.desktop.inputDriver;
+          nano-desktop-server = nanoJetpack.desktop.launcher;
+          nano-desktop-check = nanoJetpack.desktop.check;
+          nano-power-status = nanoJetpack.desktop.powerStatus;
           iso_minimal = self.nixosConfigurations.installer_minimal.config.system.build.isoImage;
           iso_minimal_jp5 = self.nixosConfigurations.installer_minimal_jp5.config.system.build.isoImage;
           iso_minimal_jp7 = self.nixosConfigurations.installer_minimal_jp7.config.system.build.isoImage;
@@ -249,6 +306,7 @@
           ${lib.getExe self.legacyPackages.${system}.tests.dlopen-override} && touch $out
         '';
         otaUtils = self.legacyPackages.${system}.nvidia-jetpack5.tests.ota-utils;
+        nanoModule = import ./tests/nano-module.nix { inherit self nixpkgs pkgs; };
       });
 
       formatter = forAllSystems ({ pkgs, ... }: import ./treefmt.nix pkgs);
@@ -276,6 +334,8 @@
           # [^2] Thor being sm_110, not sm_101, as it is referred to in CUDA 12.7[^3]-12.9.
           # [^3] CUDA 12.7 was never released but is regularly referred to in NVIDIA's documentation.
           inherit (pkgs.pkgsForCudaArch.sm_110) nvidia-jetpack7;
+        } // lib.optionalAttrs (system == "aarch64-linux") {
+          nvidia-jetpack-nano = nanoJetpack;
         }
       );
     };

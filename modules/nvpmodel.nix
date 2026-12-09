@@ -118,7 +118,7 @@ in
     };
   };
 
-  config = mkIf cfg.enable {
+  config = mkIf (cfg.enable && !(config.hardware.nvidia-jetpack.enable && config.hardware.nvidia-jetpack.som == "nano")) {
     # https://developer.ridgerun.com/wiki/index.php/Xavier/JetPack_5.0.2/Performance_Tuning
     systemd.services.nvpmodel = mkIf cfg.enable {
       enable = true;

@@ -69,7 +69,7 @@ in
     };
   };
 
-  config = mkIf cfg.enable {
+  config = mkIf (cfg.enable && cfg.som != "nano") {
     # Include the capsule-on-disk firmware update method with the bootloader
     # installation process so that firmware updates work with "nixos-rebuild boot".
     boot.loader = lib.mkIf canUpdateFirmware {

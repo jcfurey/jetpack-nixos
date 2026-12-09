@@ -1,0 +1,87 @@
+# Evaluation only: the dummy bundle must never be built as a bootable kernel.
+# Hardware builds use the checked output from experimental/jetson-nano/port.
+{ self, nixpkgs, pkgs }:
+let
+  inherit (nixpkgs) lib;
+  nanoArgs = self.lib.nixpkgsArgsFor { majorVersion = "5"; socType = "t210"; };
+  kernelBundle = pkgs.emptyDirectory;
+  common = {
+    hardware.nvidia-jetpack = {
+      enable = true;
+      som = "nano";
+      nano = { inherit kernelBundle; rootPartUUID = "10000000-0000-0000-0000-000000000001"; };
+    };
+    fileSystems."/" = { device = lib.mkDefault "/dev/disk/by-partuuid/10000000-0000-0000-0000-000000000001"; fsType = "ext4"; };
+    system.stateVersion = lib.trivial.release;
+    boot.zfs.forceImportRoot = false;
+  };
+  nativePkgs = import nixpkgs {
+    system = "aarch64-linux";
+    inherit (nanoArgs) overlays;
+    config = nanoArgs.config // { allowUnfree = true; };
+  };
+  mk = extra: nixpkgs.lib.nixosSystem {
+    modules = [ self.nixosModules.default common { nixpkgs.config.allowUnfree = true; } ] ++ extra;
+  };
+  base = mk [ ];
+  desktop = mk [{ hardware.nvidia-jetpack.nano.desktop.enable = true; }];
+  usb = mk [{ hardware.nvidia-jetpack.nano.usbGadget.enable = true; }];
+  tpg = mk [{ hardware.nvidia-jetpack.nano.sensorlessCamera = { enable = true; tpgBundle = kernelBundle; }; }];
+  image = mk [ self.nixosModules.nanoSDImage ];
+  shared = nixpkgs.lib.nixosSystem {
+    modules = [ self.nixosModules.default common nixpkgs.nixosModules.readOnlyPkgs { nixpkgs.pkgs = nativePkgs; } ];
+  };
+  baseConfig = base.config;
+  dtb = "tegra210-p3448-0000-p3449-0000-b00-r35.dtb";
+  noFlash = c: lib.all (name: !(builtins.hasAttr name c.system.build)) [
+    "flashScript"
+    "initrdFlashScript"
+    "legacyFlashScript"
+    "fuseScript"
+    "uefiCapsuleUpdate"
+    "signedFirmware"
+  ];
+  safe = c:
+    noFlash c
+    && !(c.systemd.services ? setup-jetson-efi-variables)
+    && !(c.systemd.services ? firmware-update)
+    && !(c.systemd.services ? tee-supplicant)
+    && c.boot.loader.generic-extlinux-compatible.enable
+    && !c.boot.loader.systemd-boot.enable
+    && !c.boot.loader.grub.enable
+    && !c.hardware.nvidia-jetpack.configureCuda
+    && c.hardware.deviceTree.name == dtb;
+  bad = extra: !(builtins.tryEval (mk extra).config.system.build.toplevel.drvPath).success;
+in
+assert self.lib.socTypeForSom "nano" == "t210";
+assert self.lib.socTypeForSom "orin-nano" == "t234";
+assert self.lib.socs.t210.cudaCapability == "5.3";
+assert nanoArgs.config.cudaCapabilities == [ "5.3" ] && !nanoArgs.config.cudaSupport;
+assert safe baseConfig && safe desktop.config && safe shared.config;
+assert base.pkgs.nvidia-jetpack.socType == "t210";
+assert base.pkgs.nvidia-jetpack.l4tMajorMinorPatchVersion == "35.6.5";
+assert baseConfig.boot.kernelPackages.kernel.modDirVersion == "5.10.216-tegra";
+assert baseConfig.hardware.graphics.package.drvPath == nativePkgs.nvidia-jetpack.cuda11.driver.drvPath;
+assert builtins.elem "root=PARTUUID=10000000-0000-0000-0000-000000000001" baseConfig.boot.kernelParams;
+assert !baseConfig.services.xserver.enable;
+assert desktop.config.services.xserver.displayManager.lightdm.enable;
+assert desktop.config.systemd.defaultUnit == "multi-user.target";
+assert desktop.config.systemd.services.display-manager.wantedBy == [ ];
+assert !desktop.config.services.displayManager.autoLogin.enable;
+assert !(baseConfig.systemd.services ? nano-usb-gadget);
+assert usb.config.systemd.services ? nano-usb-gadget;
+assert usb.config.services.dnsmasq.settings.interface == [ "usb0" ];
+assert tpg.config.hardware.deviceTree.dtbSource != baseConfig.hardware.deviceTree.dtbSource;
+assert image.config.system.build.nanoRootfs.drvPath == image.config.sdImage.rootFilesystemImage.drvPath;
+assert lib.hasSuffix ".drv" baseConfig.system.build.toplevel.drvPath;
+assert lib.hasSuffix ".drv" shared.config.system.build.toplevel.drvPath;
+assert lib.hasSuffix ".drv" desktop.config.system.build.toplevel.drvPath;
+assert lib.hasSuffix ".drv" tpg.config.system.build.toplevel.drvPath;
+assert bad [{ hardware.nvidia-jetpack.majorVersion = "6"; }];
+assert bad [{ hardware.nvidia-jetpack.carrierBoard = "generic"; }];
+assert bad [{ hardware.nvidia-jetpack.firmware.autoUpdate = true; }];
+assert bad [{ hardware.nvidia-jetpack.configureCuda = true; }];
+assert bad [{ hardware.nvidia-jetpack.nano.sensorlessCamera.enable = true; }];
+pkgs.runCommand "nano-module-evaluation" { } ''
+  echo "Tegra210 module evaluation and unsupported-mode assertions passed" > "$out"
+''

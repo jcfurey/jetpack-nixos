@@ -22,11 +22,67 @@ This package supports JetPack 5, 6, and 7. It works with NVIDIA's developer kits
 | Jetson Xavier AGX  |     ✓     |           |           |
 | Jetson Xavier NX   |     ✓     |           |           |
 
-The Jetson Nano, TX2, and TX1 devices are _not_ supported, since support for them was dropped upstream in JetPack 5.
+The original Jetson Nano, TX2 and TX1 were dropped from NVIDIA's official JetPack 5 support. TX2 and TX1 remain unsupported here. This fork adds an **experimental original Jetson Nano P3450 B01 backend** to the main module, separate from the officially supported Orin/Xavier/Thor paths above. It uses the stock R32 boot firmware and the board-tested R35.6.5 compatibility userspace, not an official NVIDIA JetPack 5 release for Tegra210.
 
-This fork has an [experimental original Jetson Nano P3450 B01 bring-up](experimental/jetson-nano/README.md) with a separate NixOS image, CUDA 11.4/TensorRT stack, headless EGL/OpenGL/Vulkan, R35 hardware video codecs, an optional sensorless CSI/VI test configuration with Argus provider enumeration, and experimental native X11 window presentation. It is not integrated into the supported device modules above.
+## Original Jetson Nano (experimental)
 
-## Getting started
+**Only the 4 GB P3448-0000 SD module on the P3449 B01 devkit (P3450) is validated.** Do not follow the UEFI flashing or installer ISO instructions below for this board. Keep the existing stock R32.7.6 firmware and stock SD GPT layout. No firmware, capsule update, fusing, OP-TEE or generic JetPack flashing output is enabled for the Nano.
+
+Build the checked kernel bundle using the [pinned Nano kernel recipe](experimental/jetson-nano/port/README.md), then supply it to the main module. For example, in your own NixOS flake, use this fork as an input and follow its Nixpkgs:
+
+```nix
+{
+  inputs.jetpack.url = "github:jcfurey/jetpack-nixos/jetson-nano-p3450-port";
+  inputs.nixpkgs.follows = "jetpack/nixpkgs";
+
+  outputs = { nixpkgs, jetpack, ... }: {
+    nixosConfigurations.nano = nixpkgs.lib.nixosSystem {
+      modules = [
+        jetpack.nixosModules.default
+        {
+          nixpkgs.hostPlatform = "aarch64-linux";
+          nixpkgs.config.allowUnfree = true;
+          hardware.nvidia-jetpack = {
+            enable = true;
+            som = "nano";       # original Tegra210, not "orin-nano"
+            carrierBoard = "devkit";
+            majorVersion = "5"; # experimental R35 compatibility backend
+            nano = {
+              kernelBundle = ./kernel-bundle;
+              # Replace with the PARTUUID of YOUR stock-layout APP partition.
+              rootPartUUID = "10000000-0000-0000-0000-000000000001";
+              usbGadget.enable = true; # optional direct USB ECM + DHCP
+              # desktop.enable = true; # optional, manual bounded LightDM
+              # sensorlessCamera = {
+              #   enable = true;
+              #   tpgBundle = ./tpg-bundle;
+              # };
+            };
+          };
+          fileSystems."/" = {
+            device = "/dev/disk/by-partuuid/10000000-0000-0000-0000-000000000001";
+            fsType = "ext4";
+          };
+          system.stateVersion = "26.05";
+          # Add your own hostname, users, authentication and network policy.
+        }
+      ];
+    };
+  };
+}
+```
+
+The example is for an existing stock-layout SD installation; replace the example UUID and set your own access policy before building. The kernel bundle can also be a derivation from the separate port flake. Build natively on ARM64 or in an ARM64-emulated Nix builder; a general x86-to-ARM64 cross build of this userspace is not supported.
+
+For a fresh APP filesystem, also import `jetpack.nixosModules.nanoSDImage`, remove the example `fileSystems."/"` declaration (the image module uses the NIXOS_SD label), and build `nixosConfigurations.nano.config.system.build.nanoRootfs` instead. This output is a **root ext4 partition image, not a complete SD-card image**. Follow the [legacy image assembly instructions](experimental/jetson-nano/image/README.md); do not write the generic NixOS SD/ISO image or use the UEFI flash scripts.
+
+The module selects `pkgs.nvidia-jetpack` from the Nano-only package backend (`pkgs.nvidia-jetpack-nano`), exposing the tested `cuda11`, `inference`, `graphics`, `video`, `display`, `desktop` and `camera` groups. For an independently instantiated/read-only package set, use `jetpack.lib.nixpkgsArgsFor { majorVersion = "5"; socType = "t210"; }` with `allowUnfree = true`. It targets SM 5.3 and **does not globally enable Nixpkgs CUDA support**: use the pinned explicit CUDA 11.4 toolkit and inference packages in this backend. Native ARM64 flake package outputs include `nano-cuda11-toolkit`, `nano-tensorrt`, `nano-video-check`, `nano-desktop-check`, and the other tested Nano packages. The standard JetPack 5/6/7 scopes are unchanged.
+
+The validated firmware/kernel/userspace split, bounded desktop/CSI options, known limitations and hardware acceptance record are described in the [Nano port documentation](experimental/jetson-nano/README.md). The default is headless; physical USB input, graphical user login, physical CSI sensors, HDMI audio, general CUDA ecosystem support, and long-term maintenance remain separate work.
+
+## Getting started (Xavier, Orin and Thor)
+
+The following UEFI/ISO installation steps do **not** apply to the original Nano.
 
 ### Flashing UEFI firmware
 This step may be optional if your device already has recent-enough firmware which includes UEFI. (Post-JetPack 5. Only newly shipped Orin devices might have this)
