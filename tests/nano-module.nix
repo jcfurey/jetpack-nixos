@@ -56,6 +56,18 @@ let
     "uefiCapsuleUpdate"
     "signedFirmware"
   ];
+  cudaEnabled = mk [{ hardware.nvidia-jetpack.configureCuda = true; }];
+  cudaShared = nixpkgs.lib.nixosSystem {
+    modules = [ self.nixosModules.default common nixpkgs.nixosModules.readOnlyPkgs
+      { nixpkgs.pkgs = import nixpkgs {
+          system = "aarch64-linux";
+          inherit (nanoArgs) overlays;
+          config = nanoArgs.config // { allowUnfree = true; cudaSupport = true; };
+        };
+        hardware.nvidia-jetpack.configureCuda = true;
+      } ];
+  };
+  cudaScope = nativePkgs.cudaPackages;
   safe = c:
     noFlash c
     && !(c.systemd.services ? setup-jetson-efi-variables)
@@ -64,14 +76,31 @@ let
     && c.boot.loader.generic-extlinux-compatible.enable
     && !c.boot.loader.systemd-boot.enable
     && !c.boot.loader.grub.enable
-    && !c.hardware.nvidia-jetpack.configureCuda
     && c.hardware.deviceTree.name == dtb;
   bad = extra: !(builtins.tryEval (mk extra).config.system.build.toplevel.drvPath).success;
 in
 assert self.lib.socTypeForSom "nano" == "t210";
 assert self.lib.socTypeForSom "orin-nano" == "t234";
 assert self.lib.socs.t210.cudaCapability == "5.3";
-assert nanoArgs.config.cudaCapabilities == [ "5.3" ] && !nanoArgs.config.cudaSupport;
+assert nanoArgs.config.cudaCapabilities == [ "5.3" ] && !nanoArgs.config.cudaSupport && !nanoArgs.config.cudaForwardCompat;
+assert !baseConfig.hardware.nvidia-jetpack.configureCuda && !base.pkgs.config.cudaSupport;
+assert cudaScope.cudaMajorMinorPatchVersion == "11.4.315";
+assert cudaScope.backendStdenv.hostRedistSystem == "linux-aarch64";
+assert cudaScope.backendStdenv.cudaCapabilities == [ "5.3" ] && !cudaScope.backendStdenv.cudaForwardCompat;
+assert cudaScope.flags.cmakeCudaArchitecturesString == "53";
+assert lib.versions.major cudaScope.backendStdenv.cc.version == "11";
+assert cudaScope.cuda_compat == null;
+assert cudaScope.cuda_nvcc.drvPath == nativePkgs.cudaPackages_11_4.cuda_nvcc.drvPath;
+assert cudaScope.cuda_nvcc.drvPath == nativePkgs.nvidia-jetpack.cudaPackages.cuda_nvcc.drvPath;
+assert cudaScope.saxpy.drvPath == self.packages.aarch64-linux.nano-cuda-saxpy.drvPath;
+assert lib.hasSuffix ".drv" self.packages.aarch64-linux.nano-cuda-scope-check.drvPath;
+assert cudaScope.saxpy.drvPath == base.pkgs.cudaPackages.saxpy.drvPath;
+assert lib.hasSuffix ".drv" cudaScope.cudatoolkit.drvPath;
+assert safe cudaEnabled.config && safe cudaShared.config;
+assert cudaEnabled.pkgs.config.cudaSupport && cudaShared.pkgs.config.cudaSupport;
+assert cudaEnabled.pkgs.cudaPackages.saxpy.drvPath == cudaScope.saxpy.drvPath;
+assert lib.hasSuffix ".drv" cudaEnabled.config.system.build.toplevel.drvPath;
+assert lib.hasSuffix ".drv" cudaShared.config.system.build.toplevel.drvPath;
 assert safe baseConfig && safe desktop.config && safe shared.config;
 assert base.pkgs.nvidia-jetpack.socType == "t210";
 assert base.pkgs.nvidia-jetpack.l4tMajorMinorPatchVersion == "35.6.5";
@@ -120,9 +149,20 @@ assert lib.hasSuffix ".drv" sourceTpg.config.system.build.toplevel.drvPath;
 assert bad [{ hardware.nvidia-jetpack.majorVersion = "6"; }];
 assert bad [{ hardware.nvidia-jetpack.carrierBoard = "generic"; }];
 assert bad [{ hardware.nvidia-jetpack.firmware.autoUpdate = true; }];
-assert bad [{ hardware.nvidia-jetpack.configureCuda = true; }];
+assert bad [{
+  hardware.nvidia-jetpack.configureCuda = true;
+  nixpkgs.config.cudaCapabilities = [ "8.7" ];
+}];
+assert bad [{
+  hardware.nvidia-jetpack.configureCuda = true;
+  nixpkgs.config.cudaForwardCompat = true;
+}];
+assert bad [{
+  hardware.nvidia-jetpack.configureCuda = true;
+  nixpkgs.config.cudaSupport = false;
+}];
 assert bad [{ hardware.nvidia-jetpack.nano.sensorlessCamera.enable = true; }];
 assert bad [ sourceSelector { hardware.nvidia-jetpack.nano.sensorlessCamera = { enable = true; tpgBundle = kernelBundle; }; } ];
 pkgs.runCommand "nano-module-evaluation" { } ''
-  echo "Tegra210 source/override, Kbuild SDK, external module, and unsupported-mode assertions passed" > "$out"
+  echo "Tegra210 source/override, Kbuild SDK, external module, Nano CUDA scope, and unsupported-mode assertions passed" > "$out"
 ''

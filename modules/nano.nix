@@ -87,8 +87,14 @@ in
           message = "Original Nano must use the pinned Tegra210 R35.6.5 package set.";
         }
         {
-          assertion = !cfg.configureCuda && !(pkgs.config.cudaSupport or false);
-          message = "Original Nano uses the validated explicit CUDA 11.4 toolkit; global Nixpkgs CUDA support is not supported.";
+          assertion = (!cfg.configureCuda || (pkgs.config.cudaSupport or false))
+            && (!(pkgs.config.cudaSupport or false) || (
+              pkgs.config.cudaCapabilities == [ "5.3" ]
+              && !(pkgs.config.cudaForwardCompat or true)
+              && pkgs.cudaPackages.cudaMajorMinorPatchVersion == "11.4.315"
+              && pkgs.cudaPackages.backendStdenv.hostRedistSystem == "linux-aarch64"
+            ));
+          message = "Original Nano CUDA packages require the Nano CUDA 11.4 scope, exactly SM 5.3, cudaForwardCompat=false, and cudaSupport=true when configureCuda is enabled.";
         }
         {
           assertion = !cfg.super && !cfg.maxClock && !cfg.kernel.realtime && !cfg.modesetting.enable;
@@ -165,7 +171,7 @@ in
     (lib.optionalAttrs (!readOnlyNixpkgs) {
       nixpkgs.hostPlatform = lib.mkOptionDefault "aarch64-linux";
       nixpkgs.overlays = lib.mkBefore [ nanoOverlay ];
-      nixpkgs.config = lib.mkBefore { cudaCapabilities = [ "5.3" ]; cudaSupport = false; };
+      nixpkgs.config = lib.mkBefore { cudaCapabilities = [ "5.3" ]; cudaSupport = cfg.configureCuda; cudaForwardCompat = false; };
     })
     # Reuse the exact independently hardware-tested package/config recipes.
     (import (image + "/cuda11-module.nix") backendArgs)

@@ -37,6 +37,7 @@ in
           When enabled, Nixpkgs is instantiated with `config.cudaSupport` set to `true`, so all packages
           are built with CUDA support enabled. Additionally, `config.cudaCapabilities` is set based on the
           value of `hardware.nvidia-jetpack.som`, producing binaries targeting the specific Jetson SOM.
+          On the original Nano this is opt-in and uses the bounded CUDA 11.4 / SM 5.3 package scope.
 
           The resulting `pkgs` must have exactly this CUDA configuration, including when it is instantiated
           elsewhere and passed in (`nixpkgs.pkgs`, `readOnlyPkgs`): build it with jetpack-nixos's

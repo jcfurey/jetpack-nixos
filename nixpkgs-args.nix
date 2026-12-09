@@ -43,9 +43,8 @@ let
     // builtins.listToAttrs (map (v: { name = "nvidia-jetpack${v}"; value = mkWarnJetpack v; }) otherJetpacks);
 in
 if socType == "t210" then
-# The tested Tegra210 userspace is neither the generic JetPack 5 package
-# set nor Nixpkgs' full CUDA package ecosystem. Keep the legacy toolkit
-# explicit and do not enable CUDA support globally.
+# The Nano scope supplies the exact board-compatible CUDA 11.4
+# components; using CUDA across the package set remains opt-in.
   assert lib.assertMsg (majorVersion == "5") "Original Jetson Nano supports only the experimental R35/JetPack 5 compatibility backend.";
   assert lib.assertMsg (nanoOverlay != null) "The Tegra210 package overlay must be supplied.";
   {
@@ -53,6 +52,7 @@ if socType == "t210" then
     config = {
       cudaCapabilities = [ "5.3" ];
       cudaSupport = false;
+      cudaForwardCompat = false;
     };
   }
 else

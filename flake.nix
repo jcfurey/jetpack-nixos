@@ -19,7 +19,7 @@
       # CUDA overlay and JP5/6/7 scopes.
       nanoPkgs = import nixpkgs {
         system = "aarch64-linux";
-        config = { allowUnfree = true; cudaSupport = false; cudaCapabilities = [ "5.3" ]; };
+        config = { allowUnfree = true; cudaSupport = false; cudaCapabilities = [ "5.3" ]; cudaForwardCompat = false; };
         overlays = [ self.overlays.nano ];
       };
       nanoJetpack = nanoPkgs.nvidia-jetpack;
@@ -222,14 +222,14 @@
 
       # Deliberately not part of overlays.default: it selects a distinct
       # validated userspace for the original Nano only.
-      overlays.nano = final: prev: {
+      overlays.nano = lib.composeExtensions (final: prev: {
         nvidia-jetpack-nano = import ./pkgs/tegra210 {
           pkgs = final;
           kernelBundleFor = nanoKernelBundleFor;
           cudaHostCC = (import nanoCuda11Compiler { system = final.stdenv.hostPlatform.system; }).gcc11;
         };
         nvidia-jetpack = final.nvidia-jetpack-nano;
-      };
+      }) (import ./pkgs/tegra210/cuda-overlay.nix);
 
       overlays.default = final: prev:
         # We've already applied our overlay and should not apply it again.
@@ -277,6 +277,10 @@
           nano-kernel-abi = (nanoKernelBundleFor "aarch64-linux").abi;
           nano-kernel-dev = nanoKernelDevFor "aarch64-linux" (nanoKernelBundleFor "aarch64-linux");
           nano-tpg-module = (nanoKernelBundleFor "aarch64-linux").tpg;
+          nano-cuda-saxpy = nanoPkgs.cudaPackages.saxpy;
+          nano-cuda-scope-check = nanoPkgs.callPackage ./pkgs/tegra210/cuda-scope-check { };
+          nano-pycuda-check = nanoPkgs.callPackage ./pkgs/tegra210/pycuda-check.nix { };
+          nano-cuda-scoped-toolkit = nanoPkgs.cudaPackages.cudatoolkit;
           nano-cuda11-driver = nanoJetpack.cuda11.driver;
           nano-cuda11-toolkit = nanoJetpack.cuda11.toolkit;
           nano-cuda11-check = nanoJetpack.cuda11.smokeTest;

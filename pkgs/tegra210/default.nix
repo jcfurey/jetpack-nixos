@@ -17,6 +17,8 @@ in
   socType = "t210";
   gpuDriver = "nvgpu";
   cudaCapabilities = [ "5.3" ];
+  cudaPackages = pkgs.cudaPackages;
+  cudaMajorMinorVersion = "11.4";
   # JetPack compatibility major, not an official NVIDIA JetPack release
   # supporting Tegra210. The exact component versions are recorded below.
   jetpackMajorMinorPatchVersion = "5";

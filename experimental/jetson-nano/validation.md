@@ -335,3 +335,62 @@ offscreen rendering; all six VIC/H.264/H.265/JPEG cases; and all four
 TensorRT FP32/FP16-enabled build/reload comparisons (worst scaled error
 8.42e-7). Final state: `running`, zero failed units, taint 0, zero OC
 alarms after 262 seconds of uptime, CPU/GPU 36.5/34.5 C, 46 GiB free.
+
+## Standard Nixpkgs CUDA package scope — 2026-12-09
+
+The Nano-only overlay constructs an ordinary CUDA 11.4.315 package scope
+from the pinned Nixpkgs API, rather than exposing only the monolithic
+vendor toolkit. Added the missing SM 5.3 Jetson capability to its database,
+selected embedded linux-aarch64 redistributables, supplied GCC 11.5.0
+with Nixpkgs' modern libstdc++ runtime, and described GCC 11's unsupported
+strict-flex-array option to the compiler wrapper. No other hardening
+options were disabled. All CUDA components use hash-pinned common
+Jetson Debian payloads. The previously validated cuDNN and TensorRT board
+packages remain available, and no kernel or firmware change is involved.
+
+CMake's standard CUDA discovery works using the Nixpkgs setup hooks and
+versioned `find_package(CUDAToolkit 11.4 REQUIRED)`. The host's temporary
+ARM64 emulation required argv[0] preservation (binfmt PF) for its
+unmodified NVIDIA compiler identification and Python wrappers; no
+production toolkit version test was bypassed.
+
+- The **unmodified Nixpkgs SAXPY** package built with CUDA 11.4.315 and
+  GCC 11.5.0. cuobjdump reports one SM 5.3 cubin. Its actual driver and
+  runtime both report 11040 and the device result has zero numerical error.
+- An independent CMake consumer built against the split components and
+  passed all seven device computations: cuBLAS SAXPY, cuFFT impulse
+  transform, cuRAND uniform values, cuSOLVER Cholesky, cuSPARSE SpMV,
+  NPP addition, and NVRTC compute_53 PTX compilation/driver execution.
+- Neither compiled application's runtime closure contains NVCC, GCC 11's
+  wrapper, the merged toolkit or the original monolithic CUDA toolkit.
+  On-device ldd confirms the real driver from /run/opengl-driver/lib
+  and each split library, with no stub or unresolved library. Both
+  applications ran as the ordinary video-group user with LD_LIBRARY_PATH,
+  CUDA_HOME and CUDA_PATH unset.
+- The Nano evaluation check passed, including mutable/read-only opt-in
+  CUDA package sets and rejection of invalid configurations. The default
+  headless system and the opt-in configuration without additional
+  packages evaluate to the exact generation-14 derivation. The six
+  existing Xavier/Orin/Thor toplevel regression derivations are unchanged.
+  A separate opt-in configuration with the two applications built;
+  all boot parameters, kernel and module paths match generation 14.
+  Imported and closure-verified its 25-path delta (14 runtime components
+  and 11 system/application paths); ran both applications from its
+  system path without activating it. Generation 14 remains the default.
+
+
+The merged toolkit also built the pinned, **unmodified Nixpkgs PyCUDA
+2026.1** package against CUDA 11.4.315. Its Python 3.13 environment
+imported the actual driver, detected Tegra X1 SM 5.3 and CUDA 11.4,
+compiled a small device kernel via NVCC and PyCUDA SourceModule
+(`compute_53` / `sm_53`), and produced exactly the expected 32-element
+NumPy result. The final test wrapper and its Python/toolkit closure
+were imported and closure-verified separately; they are not part of the
+default system. This verifies both splayed CMake consumers and a
+legacy merged-toolkit consumer, not arbitrary modern CUDA applications.
+
+Final state unchanged: generation 14, system running, zero failed units,
+taint 0, zero OC alarms, CPU/GPU 35/33.5 C and 44 GiB free. The optional
+application config and PyCUDA checker are retained with dedicated GC
+roots. No reboot, kernel changes, firmware writes or power-limit changes
+were performed.

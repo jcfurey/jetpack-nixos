@@ -76,11 +76,11 @@ The example is for an existing stock-layout SD installation; replace the example
 
 For a fresh APP filesystem, also import `jetpack.nixosModules.nanoSDImage`, remove the example `fileSystems."/"` declaration (the image module uses the NIXOS_SD label), and build `nixosConfigurations.nano.config.system.build.nanoRootfs` instead. This output is a **root ext4 partition image, not a complete SD-card image**. Follow the [legacy image assembly instructions](experimental/jetson-nano/image/README.md); do not write the generic NixOS SD/ISO image or use the UEFI flash scripts.
 
-The module selects `pkgs.nvidia-jetpack` from the Nano-only package backend (`pkgs.nvidia-jetpack-nano`), exposing the tested `cuda11`, `inference`, `graphics`, `video`, `display`, `desktop` and `camera` groups. For an independently instantiated/read-only package set, use `jetpack.lib.nixpkgsArgsFor { majorVersion = "5"; socType = "t210"; }` with `allowUnfree = true`. It targets SM 5.3 and **does not globally enable Nixpkgs CUDA support**: use the pinned explicit CUDA 11.4 toolkit and inference packages in this backend. Native ARM64 flake package outputs include `nano-cuda11-toolkit`, `nano-tensorrt`, `nano-video-check`, `nano-desktop-check`, and the other tested Nano packages. The standard JetPack 5/6/7 scopes are unchanged.
+The module selects `pkgs.nvidia-jetpack` from the Nano-only package backend (`pkgs.nvidia-jetpack-nano`), exposing the tested `cuda11`, `inference`, `graphics`, `video`, `display`, `desktop` and `camera` groups. For an independently instantiated/read-only package set, use `jetpack.lib.nixpkgsArgsFor { majorVersion = "5"; socType = "t210"; }` with `allowUnfree = true`. It selects the Nano-specific CUDA 11.4 scope as `pkgs.cudaPackages` (SM 5.3), with conventional Nixpkgs package and compiler interfaces. The original explicit toolkit and inference packages remain available. Package-set-wide CUDA support is **opt-in** for Nano; `hardware.nvidia-jetpack.configureCuda = true` enables it. See [Nano CUDA package integration](experimental/jetson-nano/cuda.md) for examples and limitations. Native ARM64 flake package outputs include `nano-cuda11-toolkit`, `nano-tensorrt`, `nano-video-check`, `nano-desktop-check`, and the other tested Nano packages. The standard JetPack 5/6/7 scopes are unchanged.
 
 The source-built Nano kernel also exposes a matching, separately built Kbuild SDK via `boot.kernelPackages.kernel.dev` for conventional out-of-tree module packages. See [external kernel modules](experimental/jetson-nano/port/README.md#external-kernel-modules) for the host-specific SDK, ABI snapshot and example.
 
-The validated firmware/kernel/userspace split, bounded desktop/CSI options, known limitations and hardware acceptance record are described in the [Nano port documentation](experimental/jetson-nano/README.md). The default is headless; physical USB input, graphical user login, physical CSI sensors, HDMI audio, general CUDA ecosystem support, and long-term maintenance remain separate work.
+The validated firmware/kernel/userspace split, bounded desktop/CSI options, known limitations and hardware acceptance record are described in the [Nano port documentation](experimental/jetson-nano/README.md). The default is headless; physical USB input, graphical user login, physical CSI sensors, HDMI audio, broader downstream CUDA application compatibility, and long-term maintenance remain separate work.
 
 ## Getting started (Xavier, Orin and Thor)
 
@@ -452,7 +452,7 @@ nixpkgs.lib.nixosSystem {
 
 > [!NOTE]
 >
-> Nixpkgs as created by NixOS configurations using JetPack NixOS modules is automatically configured to enable CUDA support for Jetson devices.
+> Nixpkgs as created by the standard JetPack NixOS configurations is automatically configured to enable CUDA support. The experimental original Nano is an exception: its CUDA 11.4 scope is selected, but package-set-wide CUDA support is opt-in.
 > This behavior can be disabled by setting `hardware.nvidia-jetpack.configureCuda` to `false`, in which case Nixpkgs should be configured as described in [Importing Nixpkgs](#importing-nixpkgs).
 
 ### Importing Nixpkgs
