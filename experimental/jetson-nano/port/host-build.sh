@@ -14,6 +14,7 @@ if [[ -e "$kernelSource/.git" ]]; then
   exit 2
 fi
 export r32Source=$(realpath "$2") nanoPatches=$(realpath "$3")
+export nanoPatchScript="$here/apply-kernel-patches.sh"
 work=$(realpath -m "$4")
 if [[ -e "$work" ]]; then
   echo "Refusing to overwrite existing work directory: $work" >&2

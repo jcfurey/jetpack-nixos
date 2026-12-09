@@ -26,6 +26,10 @@
       nanoKernelBundleFor = system: import ./pkgs/tegra210/kernel-bundle.nix {
         pkgs = import nixpkgs { inherit system; };
       };
+      nanoKernelDevFor = system: kernelBundle: import ./experimental/jetson-nano/port/kernel-dev.nix {
+        pkgs = import nixpkgs { inherit system; };
+        inherit kernelBundle;
+      };
 
       allSystems = [ "x86_64-linux" "aarch64-linux" ];
       forAllSystems = f: nixpkgs.lib.genAttrs allSystems (system: f {
@@ -253,6 +257,8 @@
           in
           {
             nano-kernel = nanoKernelBundleFor "x86_64-linux";
+            nano-kernel-abi = (nanoKernelBundleFor "x86_64-linux").abi;
+            nano-kernel-dev = nanoKernelDevFor "x86_64-linux" (nanoKernelBundleFor "x86_64-linux");
             nano-tpg-module = (nanoKernelBundleFor "x86_64-linux").tpg;
             iso_minimal = self.nixosConfigurations.installer_minimal_cross.config.system.build.isoImage;
             iso_minimal_jp5 = self.nixosConfigurations.installer_minimal_cross_jp5.config.system.build.isoImage;
@@ -268,6 +274,8 @@
 
         aarch64-linux = {
           nano-kernel = nanoKernelBundleFor "aarch64-linux";
+          nano-kernel-abi = (nanoKernelBundleFor "aarch64-linux").abi;
+          nano-kernel-dev = nanoKernelDevFor "aarch64-linux" (nanoKernelBundleFor "aarch64-linux");
           nano-tpg-module = (nanoKernelBundleFor "aarch64-linux").tpg;
           nano-cuda11-driver = nanoJetpack.cuda11.driver;
           nano-cuda11-toolkit = nanoJetpack.cuda11.toolkit;

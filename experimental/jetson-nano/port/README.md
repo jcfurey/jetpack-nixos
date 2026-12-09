@@ -42,4 +42,58 @@ The new kernel Image has the same size, header flags and load geometry as the ol
 python3 experimental/jetson-nano/port/verify-kernel-signatures.py result
 ```
 
-The new optional TPG is built against the same prepared Kbuild and symbols and is never loaded in the base configuration. Native ARM64 source evaluation passes; the full source build was performed on x86_64. The resulting source-built kernel rebooted successfully on the actual B01 as generation 12 and passed the full baseline hardware regression; see [validation](../validation.md#source-built-generation-12-boot-acceptance--2026-12-09). Bit-for-bit build reproducibility has not been established, because the kernel retains its generated build-time signing key/metadata. The main module uses the resulting checked source-build dependency through its existing `linuxPackagesFor` adapter; a conventional Kbuild development SDK for general out-of-tree modules remains follow-on work. No firmware flashing is performed.
+The new optional TPG is built against the same prepared Kbuild and symbols and is never loaded in the base configuration. Native ARM64 source evaluation passes; the full source build was performed on x86_64. The resulting source-built kernel rebooted successfully on the actual B01 as generation 12 and passed the full baseline hardware regression; see [validation](../validation.md#source-built-generation-12-boot-acceptance--2026-12-09). Bit-for-bit build reproducibility has not been established, because the kernel retains its generated build-time signing key/metadata. The main module uses the resulting checked source-build dependency through its existing `linuxPackagesFor` adapter; the matching Kbuild development SDK is described below. No firmware flashing is performed.
+
+## External kernel modules
+
+The source kernel produces a separate `abi` output containing its exact
+`.config`, `Module.symvers`, generated target headers and module linker
+script. It includes a SHA256 manifest and the kernel Image hash, not the
+kernel's private signing key or build-host executables. A separate SDK
+derivation applies the same pinned patches, prepares Kbuild tools for the
+**module build machine**, checks compatible configuration, and restores
+that exact target ABI snapshot. It retains the kernel and NVIDIA headers,
+Kbuild metadata and scripts, rather than a full kernel debug/build tree.
+
+From the repository root on x86_64:
+
+```sh
+nix build .#nano-kernel-abi -o result-abi
+nix build .#nano-kernel-dev -o result-sdk
+```
+
+This SDK has x86_64 host helpers and ARM64 target headers for cross-compiling
+modules. The ARM64 flake package of the same name instead selects the native
+source kernel and ARM64 host tools. If the NixOS configuration selects an
+x86_64 kernel build, **build the configuration's `kernel.dev`** to obtain
+the matching ARM64 SDK, not the standalone native-kernel package:
+
+```sh
+nix build .#nixosConfigurations.nano.config.boot.kernelPackages.kernel.dev
+```
+
+The source-built kernel adapter provides the normal NixOS
+`boot.kernelPackages.callPackage`, `kernelModuleMakeFlags` and
+`kernel.moduleBuildDependencies` interface, using GCC 13. For example, in
+a configuration module (where `jetpack` is your flake input):
+
+```nix
+{ config, ... }: {
+  boot.extraModulePackages = [
+    (config.boot.kernelPackages.callPackage
+      (jetpack.outPath + "/pkgs/tegra210/sdk-smoke") { })
+  ];
+}
+```
+
+The [example](../../../pkgs/tegra210/sdk-smoke/default.nix) is an inert GPL
+module with a read-only marker; it is not automatically loaded. Ordinary
+headless, desktop and camera configurations do not depend on the development
+SDK closure. An explicit legacy kernel-bundle override still has only
+the earlier config placeholder, not a prepared SDK.
+
+The in-tree modules remain signed and symbol-versioned. No private signing
+key is exported. Unsigned external modules may taint the running kernel
+under its existing module signature policy; an enforcing policy would
+require a separately trusted signing key. The SDK does not change the
+signature policy or claim arbitrary third-party module compatibility.

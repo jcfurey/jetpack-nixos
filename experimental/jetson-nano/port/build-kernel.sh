@@ -10,15 +10,8 @@ mkdir -p "$kbuild" "$NANO_OUTPUT_DIR/dtb"
 export LC_ALL=C TZ=UTC KBUILD_BUILD_USER=nixos KBUILD_BUILD_HOST=build
 export KBUILD_BUILD_TIMESTAMP="$(date -u -d "@${SOURCE_DATE_EPOCH:-1}")"
 
-# Match the reference's ordering and omit its abandoned diagnostic series.
-patches=("$nanoPatches"/0*.patch)
-[[ ${#patches[@]} -eq 27 ]]
-for patch in "${patches[@]}"; do
-  git apply --whitespace=nowarn "$patch"
-done
-: > .scmversion
-# Nix does not provide /usr/bin/env or /bin/bash inside build sandboxes.
-patchShebangs --build scripts
+# Match the reference patch series, shared with the SDK preparation.
+source "$nanoPatchScript"
 
 make_k() {
   make -C "$src" ARCH=arm64 CROSS_COMPILE="$crossPrefix" \

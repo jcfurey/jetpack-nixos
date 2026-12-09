@@ -34,6 +34,8 @@
         {
           inherit kernel;
           tpg = kernel.tpg;
+          abi = kernel.abi;
+          dev = import ./kernel-dev.nix { inherit pkgs; kernelBundle = kernel; };
           default = kernel;
         });
     };

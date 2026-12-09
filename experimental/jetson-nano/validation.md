@@ -267,3 +267,71 @@ A new boot ID, matching `/run/booted-system`, `/run/current-system` and profile,
 The complete 6.5 GiB source-built APP rootfs also built on the host; read-only e2fsck passed, legacy ext4 features were retained, and extlinux contains absolute source-kernel Image/initrd/DTB paths and the new init. No card was reflashed. The optional source-built desktop and matching-TGP variants were built/static-checked and imported as a 14-path, 910 KiB compressed delta, with exact device closure validation and separate GC roots. Those two variants have not been boot-tested on the source-built kernel.
 
 A private deployment flake locked to the published source-build implementation commit reproduces all three built toplevel derivations **without any supplied kernel or TPG bundle directory**; its root-only copy on the Nano retains the existing authentication and previous explicit-bundle source. Native ARM64 kernel evaluation is supported but the full kernel source build was performed on x86_64. The host cross compiler, pinned sources, kernel/TPG, three system outputs and source-built rootfs image remain retained. **Generation 12 is now the stable source-built headless default.**
+
+
+## Kbuild SDK and external-module acceptance — 2026-12-09
+
+The source derivation now has an independent ABI output recording the exact
+configuration, generated target headers and linker script from the real
+kernel build, plus 18,692 symbol-version records and the Image SHA256.
+The development derivation prepares the same patched source and builds
+host-specific helpers, checks the compiler-only configuration differences,
+then restores and checksums the original target ABI data. Neither output
+contains the private kernel signing key.
+
+- Rebuilt the source kernel with the same GCC 13.4.0 cross compiler. The
+  configuration, both DTB byte hashes and all 1,101 in-tree module paths
+  match generation 12. All module signatures verify against the new
+  Image's embedded public certificate.
+- Both the x86_64 and ARM64 SDKs built successfully; the latter was built
+  using ARM64 user-mode emulation on x86. Their fixdep, modpost and
+  genksyms ELF machine types match their respective build hosts. Both
+  match every ABI snapshot hash.
+- The same inert GPL external module built with both SDKs. Both artifacts
+  are AArch64 ELF with exact vermagic `5.10.216-tegra SMP preempt mod_unload
+  modversions aarch64`; all four imported symbol CRCs match each other
+  and the actual kernel's Module.symvers.
+- The native sample used the conventional NixOS
+  `boot.kernelPackages.callPackage` and `boot.extraModulePackages`
+  interfaces. The sample strips module debug sections (which otherwise
+  reference SDK store paths), preserving relocation and symbol version
+  information. The headless, desktop, sensorless and test runtime closures
+  contain neither the SDK, ABI output nor GCC 13 wrapper.
+- The Nano module evaluation check passed, the existing explicit-bundle
+  base still evaluates to the exact generation-11 derivation, and all six
+  previously checked Xavier/Orin/Thor toplevel derivations are unchanged.
+
+Imported the eight-path new headless closure delta and the 18-path test,
+desktop and sensorless delta. All four device closure manifests matched
+the host, and the four results are retained with dedicated GC roots.
+The matching optional desktop and TPG configurations were built and
+closure-verified, not separately boot-tested at this revision.
+
+For a genuine NixOS module lookup, installed the sample via
+`boot.extraModulePackages` in generation 13 and selected it with a
+boot-only switch, preserving generation 12 and the previous extlinux
+fallbacks. A new boot ID and matching booted/current/profile paths
+confirmed the test system. It reached `running` with zero failed units
+and kernel taint 0. The ordinary `modinfo` resolved the packaged module in
+the booted generation's tree. The module was not auto-loaded.
+`modprobe nano_sdk_smoke` succeeded, exposed a read-only `sdk_marker=210`,
+and `rmmod nano_sdk_smoke` succeeded. The journal recorded both init and
+exit; the module was absent afterward. The unsigned out-of-tree module
+produced the expected taint 12288 (O/E) under the existing non-enforcing
+signature policy. No change was made to signing, symbol versioning,
+thermal protection or power limits.
+
+Booted the clean headless configuration as **generation 14** with a
+different boot ID. Kernel taint returned to 0, the example module is
+neither installed nor loaded, and no failed units or signature/symbol
+diagnostic errors were present. All ten GPU, video and display device
+nodes are accessible to the ordinary video-group user. Generation 13
+remains a manual SDK-test generation and generation 12 remains a stable
+source-built fallback. No firmware writes or SD reflash were performed.
+
+The clean generation-14 regression also passed CUDA driver/runtime, nvcc
+SM 5.3, cuBLAS/cuDNN, headless EGL, Vulkan compute and 4,096-pixel
+offscreen rendering; all six VIC/H.264/H.265/JPEG cases; and all four
+TensorRT FP32/FP16-enabled build/reload comparisons (worst scaled error
+8.42e-7). Final state: `running`, zero failed units, taint 0, zero OC
+alarms after 262 seconds of uptime, CPU/GPU 36.5/34.5 C, 46 GiB free.

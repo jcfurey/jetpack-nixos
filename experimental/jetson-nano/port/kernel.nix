@@ -28,7 +28,7 @@ stdenvNoCC.mkDerivation {
   pname = "jetson-nano-b01-kernel";
   version = "5.10.216";
   src = kernelSource;
-  outputs = [ "out" "tpg" ];
+  outputs = [ "out" "tpg" "abi" ];
 
   nativeBuildInputs = [
     gcc13 crossGcc crossGcc.bintools gnumake git bc bison flex perl python3
@@ -39,6 +39,7 @@ stdenvNoCC.mkDerivation {
   buildInputs = [ openssl elfutils zlib ];
 
   inherit r32Source nanoPatches;
+  nanoPatchScript = ./apply-kernel-patches.sh;
   hostCc = "${gcc13}/bin/gcc";
   targetCc = "${crossGcc}/bin/${crossGcc.targetPrefix or ""}gcc";
   crossPrefix = crossGcc.targetPrefix or "";
@@ -65,6 +66,20 @@ stdenvNoCC.mkDerivation {
     mkdir -p "$tpg"
     cp "$NIX_BUILD_TOP/tpg-build/nvhost-vi-tpg-t210.ko" "$tpg/"
     (cd "$tpg"; sha256sum nvhost-vi-tpg-t210.ko > SHA256SUMS)
+
+    # Preserve target ABI data from this exact Kbuild. No compiled host
+    # tools, source/build paths in .cmd files, or private signing keys.
+    mkdir -p "$abi/include" "$abi/arch/arm64/include" "$abi/scripts"
+    cp "$kbuild/.config" "$kbuild/Module.symvers" "$abi/"
+    cp -a "$kbuild/include/generated" "$kbuild/include/config" "$abi/include/"
+    cp -a "$kbuild/arch/arm64/include/generated" "$abi/arch/arm64/include/"
+    cp "$kbuild/scripts/module.lds" "$abi/scripts/"
+    if [ -f "$kbuild/arch/arm64/kernel/ftrace-mod.o" ]; then
+      install -Dm444 "$kbuild/arch/arm64/kernel/ftrace-mod.o" "$abi/arch/arm64/kernel/ftrace-mod.o"
+    fi
+    find "$abi" -type f \( -name "*.cmd" -o -name "*.d" \) -delete
+    sha256sum "$NANO_OUTPUT_DIR/Image" | cut -d " " -f1 > "$abi/kernel-image.sha256"
+    (cd "$abi"; find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
     runHook postInstall
   '';
 

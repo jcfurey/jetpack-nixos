@@ -78,6 +78,8 @@ For a fresh APP filesystem, also import `jetpack.nixosModules.nanoSDImage`, remo
 
 The module selects `pkgs.nvidia-jetpack` from the Nano-only package backend (`pkgs.nvidia-jetpack-nano`), exposing the tested `cuda11`, `inference`, `graphics`, `video`, `display`, `desktop` and `camera` groups. For an independently instantiated/read-only package set, use `jetpack.lib.nixpkgsArgsFor { majorVersion = "5"; socType = "t210"; }` with `allowUnfree = true`. It targets SM 5.3 and **does not globally enable Nixpkgs CUDA support**: use the pinned explicit CUDA 11.4 toolkit and inference packages in this backend. Native ARM64 flake package outputs include `nano-cuda11-toolkit`, `nano-tensorrt`, `nano-video-check`, `nano-desktop-check`, and the other tested Nano packages. The standard JetPack 5/6/7 scopes are unchanged.
 
+The source-built Nano kernel also exposes a matching, separately built Kbuild SDK via `boot.kernelPackages.kernel.dev` for conventional out-of-tree module packages. See [external kernel modules](experimental/jetson-nano/port/README.md#external-kernel-modules) for the host-specific SDK, ABI snapshot and example.
+
 The validated firmware/kernel/userspace split, bounded desktop/CSI options, known limitations and hardware acceptance record are described in the [Nano port documentation](experimental/jetson-nano/README.md). The default is headless; physical USB input, graphical user login, physical CSI sensors, HDMI audio, general CUDA ecosystem support, and long-term maintenance remain separate work.
 
 ## Getting started (Xavier, Orin and Thor)
