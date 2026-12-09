@@ -15,10 +15,11 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | CUDA 11.4 driver and runtime, NVRTC and native nvcc | PASS |
 | cuBLAS 11.6.6, cuDNN 8.6 and C++ inference SDK | PASS |
 | TensorRT 8.5.2 ONNX engine build, inference and serialized engine reload | PASS |
-| EGL, OpenGL, Vulkan, hardware video codecs, CSI | Not yet ported/validated |
+| Headless EGL 1.5, OpenGL ES 3.2, OpenGL 4.6, Vulkan 1.3 compute and rendering | PASS |
+| Window-system presentation (X11/GLX/Wayland), hardware video codecs, CSI | Not yet ported/validated |
 | Full integration into upstream jetpack-nixos modules | Pending |
 
-The final tested NixOS generation was generation 5; previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
+The latest tested NixOS generation is generation 6; previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
 
 ## Layout
 

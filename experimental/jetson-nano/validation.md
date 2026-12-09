@@ -17,7 +17,7 @@ Actual non-root GPU checks showed NVIDIA Tegra X1, compute capability 5.3, CUDA 
 
 The three inference package derivations built with **zero unresolved ELF dependencies**. The fourteen NVIDIA input archives matched their pinned SHA-256 hashes. The development program compiled natively and successfully instantiated the cuBLAS/cuDNN contexts and TensorRT runtime, builder and ONNX parser. It confirmed DLA cores = 0.
 
-Results of the installed checks after reboot into the final generation 5:
+Results of the installed checks after reboot into generation 5:
 
 | Check | Result |
 |---|---|
@@ -33,6 +33,32 @@ Results of the installed checks after reboot into the final generation 5:
 
 cuBLAS/cuDNN reference probes compare all small outputs and evenly spread samples of large outputs. TensorRT independently compares all ten outputs for each fixed input against precomputed reference results (FP32 tolerance 1e-3, FP16-enabled tolerance 5e-2). FP16-enabled builds allow TensorRT to choose FP32 tactics; the test does not prove that all layers run in half precision. Unsupported tactic warnings were observed, but selection of working GPU tactics and inference completed successfully. All four TensorRT runs used the normal RPATHs without global LD_LIBRARY_PATH overrides.
 
-Final boot status: NixOS generation 5, `systemctl is-system-running` = `running`, zero failed units, SSH/firewall/DHCP/USB gadget active, 4.6 GiB used and 51 GiB free on the 58 GiB APP partition. GPU temperature after the short tests was approximately 33.5 C.
+Inference milestone boot status: NixOS generation 5, `systemctl is-system-running` = `running`, zero failed units, SSH/firewall/DHCP/USB gadget active, 4.6 GiB used and 51 GiB free on the 58 GiB APP partition. GPU temperature after the short tests was approximately 33.5 C.
 
 The validated system was installed through an initial SD card build and successive NixOS generation updates; a newly built all-in-one inference SD image has not been boot-tested. No QSPI, eFuses, or other boot firmware settings were modified. Previous generations remained available for rollback.
+
+
+## Headless graphics milestone — 2026-12-09
+
+Generation 6 introduces the R35.6.5 graphics libraries and NixOS vendor manifests without changing any generation-5 CUDA or inference library store paths. All ELF dependencies resolved. The native Vulkan test and its GLSL shaders built successfully in Nix; all new graphics package derivations were also evaluated from the sanitized fork source.
+
+Results after reboot, as non-root, with no DISPLAY/WAYLAND_DISPLAY, LD_LIBRARY_PATH or EGL/Vulkan driver override:
+
+| Check | Result |
+|---|---|
+| EGL device-platform initialization | PASS, EGL 1.5 NVIDIA |
+| GLES framebuffer clear, shader gradient and triangle | PASS, OpenGL ES 3.2 reported |
+| Desktop OpenGL compatibility-context render through EGL | PASS, OpenGL 4.6.0 reported |
+| GL gradient readback | PASS, all 4,096 pixels within UNORM tolerance on both APIs |
+| 200 blended 1024x1024 draws per GL test | PASS |
+| CUDA memory allocation/fill/readback in the GLES test process | PASS, 1 MiB |
+| Vulkan physical device, compute shader input/output | PASS, Vulkan 1.3.212, all 1,048,576 uint32 values exact |
+| Native Vulkan graphics pipeline, shader gradient readback | PASS, all 4,096 RGBA8 pixels within ±1 UNORM rounding tolerance |
+| Mapped NVIDIA graphics/compute library provenance | PASS |
+| Regression: CUDA driver/runtime vector-add | PASS |
+| Regression: cuBLAS and cuDNN | PASS |
+| Regression: TensorRT FP32/FP16-enabled build and reload | PASS, all four output checks |
+
+The graphics probes identified the NVIDIA Tegra X1 (nvgpu) integrated GPU, not a software renderer. Vulkan reports loader 1.4.341, driver API 1.3.212 and driver 35.6.5. API version reporting and these tests do not establish exhaustive conformance. Desktop OpenGL used a compatibility context; EGL tests check offscreen rendering and CUDA coexistence, not CUDA-GL interop. Vulkan graphics drew to an offscreen attachment and did not exercise swapchain presentation.
+
+Final boot status: generation 6, changed boot ID, system `running`, zero failed units, SSH/firewall/DHCP/USB gadget active. Display-controller nodes have video-group permissions applied automatically at boot. 4.9 GiB used, 50 GiB free, GPU approximately 28 C after the short tests. Generations 1–5 retained. No firmware reflash. Window-system integration and physical display output, multimedia and CSI camera remain unvalidated.

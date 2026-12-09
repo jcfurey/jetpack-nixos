@@ -1,6 +1,6 @@
 # P3450 B01 headless NixOS image and compute packages
 
-This flake packages the tested kernel bundle, NVIDIA R32.7.6 firmware, compute-only R35.6.5 driver, CUDA 11.4 development toolkit, cuBLAS 11.6.6.84, cuDNN 8.6.0.166 and TensorRT 8.5.2. It was built with Nixpkgs revision `714a5f8c4ead6b31148d829288440ed033ccc041`; nvcc uses GCC 11.5 from historical Nixpkgs `50ab793786d9de88ee30ec4e4c24fb4236fc2674` rewrapped with the current libc and binutils.
+This flake packages the tested kernel bundle, NVIDIA R32.7.6 firmware, R35.6.5 compute and headless graphics driver, CUDA 11.4 development toolkit, cuBLAS 11.6.6.84, cuDNN 8.6.0.166 and TensorRT 8.5.2. It was built with Nixpkgs revision `714a5f8c4ead6b31148d829288440ed033ccc041`; nvcc uses GCC 11.5 from historical Nixpkgs `50ab793786d9de88ee30ec4e4c24fb4236fc2674` rewrapped with the current libc and binutils.
 
 ## Local input preparation
 
@@ -67,6 +67,24 @@ The flake also exports packages `cuda11-driver`, `cuda11-toolkit`, `cublas`, `cu
 
 ## NVIDIA packaging
 
-The SHA-256-pinned input manifests source the official NVIDIA R35.6.5 JetPack 5 ARM64 driver and toolkit and CUDA 11.4 library debs, while `firmware.nix` fetches original R32.7.6 firmware. Nix extracts data, retains the vendor copyright notices and patches load paths, resolving required ELF dependencies. The TensorRT development package includes official cuDLA linkage dependencies; the original Nano has no DLA accelerator. Development headers and shared libraries are included, not static archives. The system only provides the compute portion of the driver (not a desktop graphics stack).
+The SHA-256-pinned input manifests source the official NVIDIA R35.6.5 JetPack 5 ARM64 driver and toolkit and CUDA 11.4 library debs, while `firmware.nix` fetches original R32.7.6 firmware. Nix extracts data, retains the vendor copyright notices and patches load paths, resolving required ELF dependencies. The TensorRT development package includes official cuDLA linkage dependencies; the original Nano has no DLA accelerator. Development headers and shared libraries are included, not static archives. The graphics module adds the matching graphics vendor driver without changing the existing compute driver.
 
-The TensorRT tests use a deterministic synthetic ONNX network and reference outputs from the MIT-licensed reference project (license notices in the test directories). The C++ SDK and CLI are currently validated; TensorRT Python bindings, modern Python ML wheels, other CUDA SDK math libraries, CUDA 12, accelerated graphics, media and camera remain future work.
+The TensorRT tests use a deterministic synthetic ONNX network and reference outputs from the MIT-licensed reference project (license notices in the test directories). The C++ SDK and CLI are currently validated; TensorRT Python bindings, modern Python ML wheels, other CUDA SDK math libraries, CUDA 12, window-system presentation, media and camera remain future work.
+
+
+## Headless accelerated graphics
+
+`graphics.nix` extracts the required EGL, OpenGL/GLX and Vulkan libraries, display-controller ABI and NVIDIA TLS library from the same pinned R35.6.5 core/3d-core debs as CUDA. Following upstream jetpack-nixos' 3d-core approach, it makes a separate `libnvos_3d.so` SONAME and renames `NvOsLibraryLoad` in the graphics closure so dynamic loads use that closure's RUNPATH. The original CUDA driver and the inference packages are unchanged. All required ELF dependencies resolve against the pinned libraries and Nixpkgs GLVND/libX11/libXext/libxcb/libdrm.
+
+`graphics-module.nix` installs the graphics package through `hardware.graphics.extraPackages`. Plain NixOS loader discovery uses `/run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json` and `/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json`, each pointing to an absolute Nix store library. The module grants the existing `video` group access to the Tegra display-controller nodes, which the driver needs even for offscreen rendering; other device permissions are unchanged. It does not enable an X server, compositor or a display manager.
+
+Run on the physical Nano:
+
+```sh
+nano-egl-check              # EGL/OpenGL ES and desktop OpenGL, plus CUDA coexistence
+nano-vulkan-check           # Vulkan compute, exact 4 MiB buffer readback
+nano-vulkan-render-check    # native C client, offscreen graphics pipeline/readback
+vulkaninfo --summary        # standard Vulkan tools are installed
+```
+
+The tests discard DISPLAY/WAYLAND_DISPLAY, LD_LIBRARY_PATH and API-specific driver override variables, validate the NVIDIA device, and check the actual rendered pixels/shader outputs. The Vulkan render client and shaders are built from source using Nixpkgs Vulkan headers, loader and glslang. The modified reference probes retain their MIT license notices. These are headless correctness tests, not a complete conformance suite: GLES 3.2 and GL 4.6 are reported versions; desktop OpenGL is tested through EGL with a compatibility context. Vulkan presentation/swapchain rendering, native Xorg/GLX and Wayland/GBM integration and physical HDMI remain separate tasks.

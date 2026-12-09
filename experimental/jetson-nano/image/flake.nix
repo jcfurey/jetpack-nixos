@@ -7,6 +7,7 @@
     cudaHostCC = (import cuda11Compiler { system = "aarch64-linux"; }).gcc11;
     pkgs = import nixpkgs { system = "aarch64-linux"; config.allowUnfree = true; };
     cuda11 = import ./cuda11.nix { inherit pkgs cudaHostCC; inherit (pkgs) lib; };
+    graphics = import ./graphics.nix { inherit pkgs cuda11; inherit (pkgs) lib; };
     inference = import ./inference.nix { inherit pkgs cuda11; inherit (pkgs) lib; };
   in {
     nixosConfigurations.nano-b01 = nixpkgs.lib.nixosSystem {
@@ -17,6 +18,10 @@
     packages.aarch64-linux = {
       rootfs = self.nixosConfigurations.nano-b01.config.sdImage.rootFilesystemImage;
       inherit (inference) cublas cudnn tensorrt;
+      graphics-driver = graphics.driver;
+      egl-check = graphics.eglCheck;
+      vulkan-check = graphics.vulkanCheck;
+      vulkan-render-check = graphics.renderCheck;
       cuda11-libs-check = inference.libsCheck;
       tensorrt-check = inference.trtCheck;
       inference-dev-check = inference.devCheck;
