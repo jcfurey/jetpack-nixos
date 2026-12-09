@@ -247,3 +247,23 @@ The actual x86_64 Nix build compiled the pinned GCC 13.4.0 cross compiler, then 
 Both decompiled DTBs differ only in `nvidia,dtbbuildtime`, not hardware bindings, resource ranges, phandles or other properties. ARM64 Image size, header flags and load geometry are unchanged. All 11 Kconfig differences are compiler identification/auto-detection metadata (GCC plugin availability, all individual plugins disabled; CC linking detection and inactive debug-info option). Module signing and symbol versioning remain enabled. Bit-identical builds are not claimed because of generated signing metadata.
 
 The source-based base/desktop/TPG NixOS systems built successfully. The old explicit-bundle base still evaluates to the exact generation-11 derivation, and the same six existing Xavier/Orin/Thor derivation regression checks passed. The extended root Nano evaluation check built, covering the source and override paths, native and cross source evaluation, matching TPG, and rejection of mismatched inputs. The new base's boot params, existing userspace acceptance executables and core service unit paths are identical to generation 11; only 8 new store paths are needed for its checked kernel/DTB/initrd and system delta. No live activation combines a new kernel's modules with the previously running kernel. Hardware boot acceptance is recorded separately below.
+
+
+## Source-built generation 12 boot acceptance — 2026-12-09
+
+Imported the eight-path source-built delta (92 MiB compressed), compared the device closure against the host, and registered generation 12 with `switch-to-configuration boot` only. The previous generation-11 kernel/modules were left live until reboot; both generation-11 and generation-7 extlinux fallback entries are preserved. A pre-reboot path-check false positive correctly triggered rollback to generation 11, then the literal path check passed and generation 12 was reselected. Verified the actual boot files for both default and fallback, including distinct source-built Image/initrd/DTB paths, before rebooting. No firmware, eFuse or SD layout writes.
+
+A new boot ID, matching `/run/booted-system`, `/run/current-system` and profile, plus the actual `/proc/version` GCC 13.4.0 / GNU ld 2.46 Nix-built compiler identification confirmed the new kernel boot. System reached `running`, SSH/legacy firewall/DHCP/USB ECM active, nvgpu/nvmap/r8168/pwm_fan loaded automatically. No module signature-verification, unknown-symbol or symbol-version errors appeared in the kernel journal. The ten expected GPU/video/display nodes were accessible to the ordinary video-group user; framebuffer mode 1080p60 and thermal fan estimator enabled.
+
+| Fresh source-kernel hardware regression | Result |
+|---|---|
+| CUDA driver/runtime, nvcc SM 5.3, cuBLAS/cuDNN | PASS |
+| Headless EGL, Vulkan compute and offscreen 4,096-pixel render | PASS |
+| TensorRT FP32 and FP16-enabled engine build/reload | All four expected outputs PASS; worst scaled error 8.42e-7 |
+| R35 VIC, H.264/H.265 decode/encode, JPEG | All six PASS, H.264 validated High/SlowPreset inter-frame output |
+| Final system health | Generation 12 default, zero failed units, 46 GiB free |
+| OC alarms | Zero at 391 s uptime, CPU/GPU 36/33.5 C |
+
+The complete 6.5 GiB source-built APP rootfs also built on the host; read-only e2fsck passed, legacy ext4 features were retained, and extlinux contains absolute source-kernel Image/initrd/DTB paths and the new init. No card was reflashed. The optional source-built desktop and matching-TGP variants were built/static-checked and imported as a 14-path, 910 KiB compressed delta, with exact device closure validation and separate GC roots. Those two variants have not been boot-tested on the source-built kernel.
+
+A private deployment flake locked to the published source-build implementation commit reproduces all three built toplevel derivations **without any supplied kernel or TPG bundle directory**; its root-only copy on the Nano retains the existing authentication and previous explicit-bundle source. Native ARM64 kernel evaluation is supported but the full kernel source build was performed on x86_64. The host cross compiler, pinned sources, kernel/TPG, three system outputs and source-built rootfs image remain retained. **Generation 12 is now the stable source-built headless default.**

@@ -24,10 +24,10 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | Optional Xfce/LightDM desktop and ABI-compatible input | Hardware Xfce session (SSH-authenticated) and HDMI greeter PASS; physical user login/USB input pending |
 | HDMI DPMS blank/wake | PASS (short greeter cycle) |
 | Wayland, physical CSI sensors / Bayer / ISP | Not yet validated |
-| Main jetpack-nixos module/backend selection | Integrated and boot-tested (generation 11); headless hardware regression PASS; optional variants built/staged |
-| Automatic source-built kernel and matching T210 TPG | Built; 1,101 signatures verified; boot acceptance follows |
+| Main jetpack-nixos module/backend selection | Integrated and boot-tested; headless hardware regression PASS; optional variants built/staged |
+| Automatic source-built kernel and matching T210 TPG | PASS; source-built generation 12 booted, 1,101 signatures verified, matching TPG staged |
 
-Electrical protection alarms were observed with host-USB power. After switching to regulated 5 V barrel power, the desktop closure transfer, activation, HDMI greeter and short DPMS cycle recorded no OC alarms. This is not a sustained load guarantee. The integrated main-module baseline is now boot-tested and the default generation is 11, with the known-good standalone generation 7 retained for rollback. The separate earlier sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
+Electrical protection alarms were observed with host-USB power. After switching to regulated 5 V barrel power, the desktop closure transfer, activation, HDMI greeter and short DPMS cycle recorded no OC alarms. This is not a sustained load guarantee. The source-built integrated main-module baseline is now boot-tested and the default generation is 12, with the earlier integrated bundle generation 11 and standalone generation 7 retained for rollback. The separate earlier sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
 
 ## Main module entrypoint
 
