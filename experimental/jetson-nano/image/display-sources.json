@@ -1,0 +1,7 @@
+{
+  "xserver-xorg-core": {
+    "sha256": "55ed33216a88dfbbf334268059fa04c0112a01859ecc5e8dc33433c551140bb8",
+    "url": "https://ports.ubuntu.com/ubuntu-ports/pool/main/x/xorg-server/xserver-xorg-core_1.20.13-1ubuntu1~20.04.20_arm64.deb",
+    "version": "2:1.20.13-1ubuntu1~20.04.20"
+  }
+}

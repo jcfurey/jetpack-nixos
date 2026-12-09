@@ -115,3 +115,26 @@ Argus provider creation initially failed with the camera-disabled tree. With VI 
 
 
 Final verification: three final capture checks (two direct-source runs and the final packaged checker run on the boot-tested generation-9 device tree) each passed all twelve frames, for 36 complete frames with identical full-frame hashes. CUDA driver/runtime vector-add, native Vulkan rendering and R35 H.264 High/SlowPreset inter-frame checks also passed in that environment. The final source-derived candidate has exactly the same kernel and corrected DTB as generation 9 and is retained on this board as optional generation 10, with the validated capture checker; generation 10 was not separately rebooted. Generation 7 was restored as the default, and the board was rebooted back into its original camera-disabled baseline. It settled at `running`, zero failed units, SSH/firewall/DHCP/USB gadget active, 49 GiB free, camera test interfaces and transient Argus socket absent. No boot firmware was changed. The temporary host ARM64 emulator registration was removed and the dedicated builder stopped with its cache retained.
+
+
+## X11 window-system milestone — 2026-12-09
+
+The R35 NVIDIA display modules were packaged with the reference's pinned Ubuntu Xorg 1.20.13 (video ABI 24.1) in a separate experimental derivation. The default NixOS 26.05 X server and graphics/compute packages were not replaced. The original display-controller/HDMI device tree and kernel were unchanged. The first isolated Xorg launch initialized NVIDIA and GLX but failed virtual keyboard startup because the Ubuntu binary hardcodes /usr/bin/xkbcomp. A service-local read-only bind of the Nix xkbcomp binary directory fixed that issue, with no global path change. All ELF dependencies resolved.
+
+The final authenticated, local-only X11 test used an HDMI-disconnected virtual screen (1280x720). An ordinary non-root user ran the following:
+
+| Check | Result |
+|---|---|
+| R35 NVIDIA DDX and server-side GLX modules | PASS, mapped target 35.6.5 versions |
+| X11 connection with private Xauthority | PASS; unauthenticated client rejected |
+| TCP X11 listener | Absent |
+| Native GLX direct rendering | PASS, GLX 1.4, OpenGL 4.6.0, NVIDIA Tegra X1 (nvgpu) |
+| GLX back buffer and X11 swap/window readback | PASS, all 16,384 pixels exact within tolerance |
+| Native X11 EGL window and GLES rendering | PASS, EGL 1.5/GLES 3.2, NVIDIA Tegra X1 |
+| EGL back buffer and X11 swap/window readback | PASS, all 16,384 pixels exact within tolerance |
+| Vulkan Xlib FIFO swapchain | PASS, bounded 60-frame vkcube run on NVIDIA Tegra X1 |
+
+Server and client mapped NVIDIA libraries were the expected R35.6.5 packages. Xorg emitted warnings about absent ACPI and input drivers, and an NVIDIA error-handler allocation warning, but the bounded window tests passed. Input was intentionally disabled. This validates native window-system rendering, not Wayland, display-manager/desktop input integration or physical HDMI scanout.
+
+
+After the bounded X server stopped, CUDA driver/runtime, Vulkan offscreen rendering and patched R35 H.264 inter-frame correctness checks all passed. The original generation-7 system remains running with zero failed units, no Xorg lock/socket and no global xkbcomp path. The display package derivations evaluated from the sanitized source, matching the built derivations. The physical test helper is prepared, but an HDMI monitor must be attached to validate real scanout.

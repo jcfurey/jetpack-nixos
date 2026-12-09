@@ -9,6 +9,7 @@
     cuda11 = import ./cuda11.nix { inherit pkgs cudaHostCC; inherit (pkgs) lib; };
     graphics = import ./graphics.nix { inherit pkgs cuda11; inherit (pkgs) lib; };
     video = import ./video.nix { inherit pkgs cuda11 graphics; inherit (pkgs) lib; };
+    display = import ./display.nix { inherit pkgs cuda11 graphics; inherit (pkgs) lib; };
     camera = import ./camera.nix { inherit pkgs cuda11 graphics video; inherit (pkgs) lib; };
     inference = import ./inference.nix { inherit pkgs cuda11; inherit (pkgs) lib; };
   in {
@@ -36,6 +37,9 @@
       camera-runtime = camera.runtime;
       camera-r35 = camera.launcher;
       camera-check = camera.check;
+      display-server = display.server;
+      display-tools = display.tools;
+      display-check = display.check;
       cuda11-libs-check = inference.libsCheck;
       tensorrt-check = inference.trtCheck;
       inference-dev-check = inference.devCheck;

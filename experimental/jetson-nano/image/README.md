@@ -169,3 +169,36 @@ nano-tpg-check capture
 The capture probe selects only an explicitly named TPG video node, verifies that the DT has zero physical channels and a single internal TPG channel, and captures twelve **1920x1080 RGB4** frames with `test_pattern=2,low_latency_mode=1`. It checks negotiated format/stride, exactly 99,532,800 bytes, variation including black and white color patches, and identical full-frame hashes across the static pattern. This specific mode passed repeated hardware tests. RAW Bayer (RG10) and the original non-low-latency path are **not** validated: both could return blank buffers and generate frame-start or memory-write syncpoint timeouts. The initial 720p Bayer request was rounded to 1080p by the driver.
 
 On the corrected VI-enabled generation, the R35 Argus daemon successfully served a native camera-provider client; it reported zero cameras (no physical sensors wanted or connected), despite warnings during sensor/TPG discovery. The TPG did not enumerate as a working Argus sensor. This validates camera-provider IPC and enumeration only, not ISP capture. External sensors, CSI electrical lanes, sensor timing, camera I2C, ISP, Argus capture and continuous performance still require separate work.
+
+
+## Experimental X11 / native window presentation
+
+The reference port's NVIDIA Xorg driver needs the Xorg 1.20 video-driver ABI. The pinned Nixpkgs X server is 21.1 (a different ABI). To exercise the target R35.6.5 driver independently, `display.nix` packages the reference's exact SHA-256-pinned [Ubuntu Xorg 1.20.13 package](https://ports.ubuntu.com/ubuntu-ports/pool/main/x/xorg-server/) (video ABI 24.1), the matching R35 `nvidia_drv.so` and `libglxserver_nvidia.so`, and the existing compute and graphics libraries. All required ELF dependencies resolve against the current Nixpkgs closure. The GPU userspace remains R35.6.5; no R32 graphics library or X driver is installed. NVIDIA describes this X11 display path and RandR mode selection in its [R35 X Window System guide](https://docs.nvidia.com/jetson/archives/r35.2.1/DeveloperGuide/text/SD/WindowingSystems/XWindowSystem.html).
+
+**Compatibility test only:** this frozen Xorg build is not a maintained general-purpose desktop server. It is not installed into the default system, enabled at boot, or exposed on a network. Keep the test local, isolated, authenticated and time-bounded. A production desktop needs a maintained ABI-compatible server or a newer-driver/ABI migration.
+
+```sh
+nix build "path:$PWD#packages.aarch64-linux.display-tools" -L -o result-display
+```
+
+On the Nano, with no other X server using display :1 or VT7, create a private local Xauthority cookie, start a bounded transient service and run the non-root client checks. Do not disable X access control.
+
+```sh
+tools="$(readlink -f result-display)/bin"
+umask 077
+work=$(mktemp -d)
+touch "$work/Xauthority"
+"$tools/xauth" -f "$work/Xauthority" add :1 MIT-MAGIC-COOKIE-1 "$(mcookie)"
+sudo "$tools/nano-x11-start" "$work/Xauthority" "$work/Xorg.log" headless
+# Once the local X server is ready:
+DISPLAY=:1 XAUTHORITY="$work/Xauthority" "$tools/nano-x11-check" all
+DISPLAY=:1 XAUTHORITY="$work/Xauthority" "$tools/nano-x11-check" vulkan
+sudo systemctl stop nano-x11-local
+# Review the server log if desired; clean up the private test directory.
+```
+
+The wrapper uses an ephemeral systemd service with a 180-second runtime limit, `-nolisten tcp`, a private Xauthority cookie, and a service-local read-only bind mount from the Nix xkbcomp package to the binary's hardcoded `/usr/bin` location. It does not create a global `/usr/bin/xkbcomp` shim. Tests verified that an unauthenticated client was rejected and TCP port 6001 was not listening. The headless configuration supplies a 1280x720 virtual X11 screen when no HDMI sink is connected. Input auto-detection is disabled; no desktop session, login manager or physical keyboard/mouse support is enabled.
+
+GLX and EGL clients create their own 128x128 windows and render a four-color synthetic pattern with the NVIDIA GPU. The checks compare all 16,384 pixels in the rendered back buffer and in the X11 window after buffer swap; they check vendor/renderer identity and mapped NVIDIA library provenance. The Vulkan test uses the existing Nixpkgs Vulkan tools to complete a bounded 60-frame Xlib FIFO swapchain demonstration on the NVIDIA GPU (a presentation smoke test, not a pixel-exact Vulkan window test). No global library search-path override or software renderer is used for clients.
+
+For physical HDMI testing, after connecting a real screen use `nano-x11-start ... physical` instead of `headless`, then `nano-x11-check physical` with the same DISPLAY/XAUTHORITY. It asks the driver to select the real EDID mode, verifies that HDMI-0 is connected, renders/checks a full-screen GLX color pattern, and holds the pattern for 25 seconds for visual confirmation. The physical mode is deliberately separate from the synthetic headless screen; it does not force an EDID or claim an active sink when one is absent.

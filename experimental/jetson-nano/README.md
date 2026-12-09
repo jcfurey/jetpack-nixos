@@ -19,7 +19,8 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | R35.6.5 VIC, NVDEC, NVENC H.264/H.265 and JPEG decode | PASS (H.264 uses compatible preset) |
 | Sensorless CSI/VI (internal T210 test-pattern generator) | PASS in optional test configuration (1080p RGB32, low latency) |
 | R35 Argus provider / no-sensor enumeration | PASS in optional test configuration; capture pending |
-| Window-system presentation (X11/GLX/Wayland), physical CSI sensors / Bayer / ISP | Not yet validated |
+| Native X11 GLX/EGL windows and Vulkan Xlib swapchain | PASS (isolated ABI-compatible Xorg; headless) |
+| Physical HDMI, Wayland, physical CSI sensors / Bayer / ISP | Not yet validated |
 | Full integration into upstream jetpack-nixos modules | Pending |
 
 The known-good default multimedia generation is generation 7; the separate sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
