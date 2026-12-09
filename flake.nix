@@ -285,6 +285,9 @@
           nano-opencv-cuda-check = nanoJetpack.frameworks.opencvTest;
           nano-onnxruntime-cuda-legacy = nanoJetpack.frameworks.legacy;
           nano-onnxruntime-cuda-check = nanoJetpack.frameworks.onnxTest;
+          nano-wayland-platforms = nanoJetpack.wayland.platforms;
+          nano-wayland-compositor = nanoJetpack.wayland.weston;
+          nano-wayland-tools = nanoJetpack.wayland.tools;
           nano-cuda-scoped-toolkit = nanoPkgs.cudaPackages.cudatoolkit;
           nano-cuda11-driver = nanoJetpack.cuda11.driver;
           nano-cuda11-toolkit = nanoJetpack.cuda11.toolkit;

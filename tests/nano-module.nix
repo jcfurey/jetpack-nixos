@@ -25,6 +25,7 @@ let
   };
   base = mk [ ];
   desktop = mk [{ hardware.nvidia-jetpack.nano.desktop.enable = true; }];
+  wayland = mk [{ hardware.nvidia-jetpack.nano.wayland.enable = true; }];
   usb = mk [{ hardware.nvidia-jetpack.nano.usbGadget.enable = true; }];
   tpg = mk [{ hardware.nvidia-jetpack.nano.sensorlessCamera = { enable = true; tpgBundle = kernelBundle; }; }];
   image = mk [ self.nixosModules.nanoSDImage ];
@@ -95,6 +96,12 @@ assert lib.versions.major nativePkgs.nvidia-jetpack.frameworks.opencvRaw.stdenv.
 assert lib.versions.major nativePkgs.nvidia-jetpack.frameworks.legacy.stdenv.cc.version == "10";
 assert lib.hasSuffix ".drv" self.packages.aarch64-linux.nano-opencv-cuda-check.drvPath;
 assert lib.hasSuffix ".drv" self.packages.aarch64-linux.nano-onnxruntime-cuda-check.drvPath;
+assert !baseConfig.hardware.nvidia-jetpack.nano.wayland.enable;
+assert safe wayland.config && lib.elem "tegra-udrm" wayland.config.boot.kernelModules;
+assert !(lib.elem "tegra-udrm" baseConfig.boot.kernelModules);
+assert lib.any (o: o.name == "nano-tegra-udrm") wayland.config.hardware.deviceTree.overlays;
+assert !(wayland.config.systemd.services ? nano-wayland-local);
+assert lib.hasSuffix ".drv" wayland.config.system.build.toplevel.drvPath;
 assert cudaScope.cuda_nvcc.drvPath == nativePkgs.cudaPackages_11_4.cuda_nvcc.drvPath;
 assert cudaScope.cuda_nvcc.drvPath == nativePkgs.nvidia-jetpack.cudaPackages.cuda_nvcc.drvPath;
 assert cudaScope.saxpy.drvPath == self.packages.aarch64-linux.nano-cuda-saxpy.drvPath;

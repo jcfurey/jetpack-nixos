@@ -1,0 +1,17 @@
+{
+  "nvidia-l4t-gbm": {
+    "url": "https://repo.download.nvidia.com/jetson/t194/pool/main/n/nvidia-l4t-gbm/nvidia-l4t-gbm_35.6.5-20260701022834_arm64.deb",
+    "sha256": "becd7214526793f4a3eb4928c9d949930038f54cbaa1f08d8cb8560a52f5036b",
+    "version": "35.6.5-20260701022834"
+  },
+  "nvidia-l4t-wayland": {
+    "url": "https://repo.download.nvidia.com/jetson/t194/pool/main/n/nvidia-l4t-wayland/nvidia-l4t-wayland_35.6.5-20260701022834_arm64.deb",
+    "sha256": "afbe98c8e3758c853d3e7efe37e8fb4dc11775a2968f386f72ec2edd9a867a48",
+    "version": "35.6.5-20260701022834"
+  },
+  "nvidia-l4t-weston": {
+    "url": "https://repo.download.nvidia.com/jetson/t194/pool/main/n/nvidia-l4t-weston/nvidia-l4t-weston_35.6.5-20260701022834_arm64.deb",
+    "sha256": "65d1fd9e530ad3cd13196bdd64c7e2dd345fc6507fc827283e3b9d65f93d1cd8",
+    "version": "35.6.5-20260701022834"
+  }
+}

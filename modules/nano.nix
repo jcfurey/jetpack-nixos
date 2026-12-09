@@ -52,6 +52,7 @@ in
       default = null;
       description = "APP partition GPT PARTUUID to pass to the stock U-Boot kernel command line, if needed. Set to the UUID of your own SD card.";
     };
+    wayland.enable = mkEnableOption "the experimental Tegra210 UDRM bridge and manually started bounded Weston compositor";
     desktop.enable = mkEnableOption "the optional, manually started ABI-compatible Xfce/LightDM desktop on the original Nano";
     usbGadget.enable = mkEnableOption "experimental Nano micro-USB ECM network gadget with interface-local DHCP";
     sensorlessCamera = {
@@ -177,6 +178,7 @@ in
     (import (image + "/cuda11-module.nix") backendArgs)
     (import (image + "/graphics-module.nix") backendArgs)
     (import (image + "/video-module.nix") backendArgs)
+    (mkIf nano.wayland.enable (import (image + "/wayland-module.nix") backendArgs))
     (mkIf nano.desktop.enable (import (image + "/desktop-module.nix") backendArgs))
     (mkIf nano.usbGadget.enable (import (image + "/usb-gadget-module.nix") backendArgs))
     (mkIf nano.sensorlessCamera.enable (import (image + "/camera-tpg-module.nix") (backendArgs // {

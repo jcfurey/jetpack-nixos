@@ -440,3 +440,52 @@ closure-verified and retained with dedicated GC roots, without
 activating or rebooting the system. Final health: generation 14,
 running, zero failed units, taint 0, zero OC alarms this boot,
 CPU/GPU 36.5/33.5 C and 43 GiB free.
+
+
+## Native Wayland milestone (2026-12-09)
+
+The source-built generation-14 kernel contains the signed
+tegra-udrm module but its reference DTB disables the required
+platform node. The new optional `nano.wayland.enable` module
+applies a NixOS DT overlay and the module's `modeset=1` option.
+Sorted decompilations of the exact base/test DTBs differ by
+only the node's disabled-to-okay status; the kernel image and
+module bundle are byte-identical. Extracted initrd file hashes
+and symlinks differ only in the modprobe configuration. The
+explicitly approved generation 15 booted with /dev/dri/card0
+and renderD128, taint 0, zero failed units and no OC alarms.
+
+The R35.6.5 Wayland/GBM external platforms, vendor Weston 6.0.1
+and NVDC DRM userspace shim were built from hash-pinned
+matching NVIDIA Debian sources. Initial Weston startup failed
+the DRM master check. A local DRM API comparison and file-open
+trace showed the shim dynamically opens generic libdrm as
+libdrm.so.2.4.0, whereas the pinned Nixpkgs libdrm has a newer
+versioned filename. A private compatibility symlink resolves
+the underlying library; ordinary system libdrm remains intact.
+
+The corrected compositor ran against the actual DRM bridge
+and connected HDMI-A-1, reporting 1920x1080 at 60 Hz as
+the active/preferred mode. A native xdg-shell client built
+against ordinary Wayland and EGL/GLES2 headers reported
+EGL_VENDOR=NVIDIA EGL=1.5, GL_RENDERER=NVIDIA Tegra X1,
+WAYLAND_EGL_READBACK=PASS and WAYLAND_FRAME_CALLBACK=PASS.
+The final tools also restored the original console VT via
+the transient service's stop hook. Existing CUDA, headless
+EGL and Vulkan render tests passed with UDRM enabled. The
+corrected userspace-only generation 16 has exactly the same
+kernel, initrd, DTB and modules as generation 15; activated
+and made the boot default with explicit user approval, no
+additional reboot. Generation 14 is preserved in extlinux.
+
+The EGL Wayland result is bounded: a native Vulkan Wayland
+cube trial failed despite the advertised surface extension.
+The vendor compositor also sometimes aborts during shutdown
+with a pending page flip, including after successful EGL
+presentation. Console restoration and repeated EGL rendering
+still passed; only the transient failed unit needed resetting,
+with the running system recovered to zero failed units and
+taint 0. The default headless configuration is unchanged.
+The optional compositor is not a production desktop; it is
+not auto-started, and rootless graphical login, physical
+input, GBM scanout and modern compositor support are pending.

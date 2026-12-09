@@ -1,0 +1,15 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+    compatible = "nvidia,tegra210";
+    fragment@0 {
+        target-path = "/";
+        __overlay__ {
+            tegra_udrm {
+                compatible = "nvidia,tegra-udrm";
+                status = "okay";
+            };
+        };
+    };
+};

@@ -23,7 +23,8 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | Connected HDMI mode setting, X11 presentation at 1080p60 | PASS (EDID, active hardware mode and window readback) |
 | Optional Xfce/LightDM desktop and ABI-compatible input | Hardware Xfce session (SSH-authenticated) and HDMI greeter PASS; physical user login/USB input pending |
 | HDMI DPMS blank/wake | PASS (short greeter cycle) |
-| Wayland, physical CSI sensors / Bayer / ISP | Not yet validated |
+| Native Wayland (vendor Weston / EGLDevice) | PASS; separate opt-in boot generation, HDMI 1080p60, NVIDIA EGL pixel readback and frame callback |
+| Physical CSI sensors / Bayer / ISP | Not yet validated |
 | Main jetpack-nixos module/backend selection | Integrated and boot-tested; headless hardware regression PASS; optional variants built/staged |
 | Automatic source-built kernel and matching T210 TPG | PASS; source-built generations 12–14 booted, 1,101 signatures verified, matching TPG staged |
 | Source-built Kbuild SDK and external kernel modules | PASS; x86_64 and ARM64 SDK builds, matching AArch64 module CRCs, normal on-board load/unload in generation 13 |
@@ -31,7 +32,7 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | Optional OpenCV 4.13.0 numeric CUDA subset | PASS; CMake consumer, GPU matrix addition and multiplication |
 | Optional ONNX Runtime 1.12.1 CUDA provider | PASS; source-built legacy C++ library and single-node Add test with GPU execution-provider profile |
 
-Electrical protection alarms were observed with host-USB power. After switching to regulated 5 V barrel power, the desktop closure transfer, activation, HDMI greeter and short DPMS cycle recorded no OC alarms. This is not a sustained load guarantee. The source-built integrated main-module baseline is now boot-tested and the default generation is 14 (clean headless, with no test module installed), with the previous source-built generation 12, earlier integrated bundle generation 11 and standalone generation 7 retained for rollback. The separate earlier sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
+Electrical protection alarms were observed with host-USB power. After switching to regulated 5 V barrel power, the desktop closure transfer, activation, HDMI greeter and short DPMS cycle recorded no OC alarms. This is not a sustained load guarantee. The source-built integrated main-module baseline is now boot-tested and the tested headless generation 14 is retained for rollback. Generation 15 booted the optional DRM bridge, and generation 16 is the active/default configuration with the corrected, manually started Wayland tools and identical boot files. Earlier source-built generation 12, integrated bundle generation 11 and standalone generation 7 are also retained. The separate earlier sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
 
 ## Main module entrypoint
 
@@ -47,6 +48,7 @@ The separate image flake remains available for baseline/fallback builds.
 
 ## Layout
 
+- [wayland.md](wayland.md): opt-in Tegra UDRM bridge and isolated hardware Weston/EGL test.
 - [frameworks.md](frameworks.md): optional CUDA-compatible numeric OpenCV and legacy ONNX Runtime packages.
 - [cuda.md](cuda.md): standard Nixpkgs CUDA 11.4 package scope, setup hooks, application examples and compatibility limits.
 - [port/](port/README.md): pinned source build for the kernel, in-tree modules, both reference B01 device trees and matching optional TPG module.

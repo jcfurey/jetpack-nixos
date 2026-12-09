@@ -10,10 +10,11 @@ let
   video = import (image + "/video.nix") { inherit pkgs lib cuda11 graphics; };
   display = import (image + "/display.nix") { inherit pkgs lib cuda11 graphics; };
   desktop = import (image + "/desktop.nix") { inherit pkgs lib cuda11 graphics display; };
+  wayland = import (image + "/wayland.nix") { inherit pkgs lib cuda11 graphics; };
   camera = import (image + "/camera.nix") { inherit pkgs lib cuda11 graphics video; };
 in
 {
-  inherit cudaHostCC cuda11 inference graphics video display desktop camera kernelBundleFor;
+  inherit cudaHostCC cuda11 inference graphics video display desktop camera wayland kernelBundleFor;
   socType = "t210";
   gpuDriver = "nvgpu";
   cudaCapabilities = [ "5.3" ];
