@@ -1,6 +1,6 @@
 # Original Nano uses exactly the board-tested R35.6.5 stack. Do not select
 # the standard R35.7/R36/R39 scopes or advertise arbitrary CUDA packages.
-{ pkgs, cudaHostCC, kernelBundleFor }:
+{ pkgs, cudaHostCC, cudaHostCC10, kernelBundleFor }:
 let
   inherit (pkgs) lib;
   image = ../../experimental/jetson-nano/image;
@@ -18,6 +18,9 @@ in
   gpuDriver = "nvgpu";
   cudaCapabilities = [ "5.3" ];
   cudaPackages = pkgs.cudaPackages;
+  # Optional explicit framework variants; no global library or compiler
+  # changes for the known-good board package set.
+  frameworks = import ./frameworks { inherit pkgs; gcc10 = cudaHostCC10; };
   cudaMajorMinorVersion = "11.4";
   # JetPack compatibility major, not an official NVIDIA JetPack release
   # supporting Tegra210. The exact component versions are recorded below.

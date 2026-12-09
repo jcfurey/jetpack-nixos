@@ -1,0 +1,82 @@
+# Optional CUDA framework compatibility packages
+
+The Nano scope's CUDA 11.4.315 compiler, Maxwell SM 5.3 architecture and
+R35.6.5/cuDNN 8 userspace are deliberately pinned. A current framework may
+expect a newer CUDA compiler, cuDNN major version or GPU. These optional
+packages do not replace the default Nixpkgs OpenCV or ONNX Runtime, and do
+not modify the board's default generation.
+
+## Package selection
+
+| Package | Scope |
+|---|---|
+| `nano-opencv-cuda-numeric` | OpenCV 4.13.0, with core, cudev and cudaarithm |
+| `nano-onnxruntime-cuda-legacy` | ONNX Runtime 1.12.1 shared C++ library and CUDA execution provider |
+| `nano-opencv-cuda-check` | Small synthetic matrix addition and multiplication |
+| `nano-onnxruntime-cuda-check` | A generated single-node arithmetic ONNX graph and CPU-fallback detection |
+
+The OpenCV package is a bounded numeric subset of the actual pinned
+Nixpkgs package, not a complete build of all OpenCV modules. Optional
+downloads for unused G-API and KleidiCV are disabled. Python bindings,
+video and other modules are not included. Because OpenCV statically
+links the CUDA runtime, the packaged OpenCV shared libraries carry
+`/run/opengl-driver/lib` in their own RUNPATH for driver discovery. The
+multi-output CMake and pkg-config metadata points at the corrected
+package outputs, so consumers do not need a custom library-path
+environment.
+
+The current ONNX Runtime CUDA package cannot simply substitute for
+the older library: its CUDA and cuDNN dependencies are newer than
+the validated Nano stack. See the upstream
+[CUDA execution provider compatibility table](https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html).
+The separate 1.12.1 source and Abseil input hashes are taken from the
+archived [Nixpkgs 22.11 ONNX Runtime recipe](https://github.com/NixOS/nixpkgs/blob/nixos-22.11/pkgs/development/libraries/onnxruntime/default.nix).
+The older release is unsupported upstream and is intended for this
+experimental compatibility work with trusted, locally generated test
+models. It does not imply current ONNX operator or arbitrary model
+compatibility, security maintenance, or Python bindings.
+
+## Hardware validation
+
+The OpenCV 4.13.0 numeric subset and an independent CMake consumer
+were built from source. On the physical P3450 B01, the checker
+identified NVIDIA Tegra X1 (SM 5.3), and both matrix addition and
+matrix multiplication passed with `LD_LIBRARY_PATH`, `CUDA_HOME`
+and `CUDA_PATH` unset. The corrected library paths were confirmed
+with `ldd`, with no missing libraries or compiler in the runtime
+closure.
+
+ONNX Runtime 1.12.1 remains experimental pending completion of the
+CUDA provider build and the on-device execution-provider check.
+
+## Compiler compatibility
+
+The working default Nano CUDA backend remains GCC 11.5.0. More complex
+CUDA sources including std::function exposed a CUDA 11.4 NVCC parser
+failure with GCC 11's standard-library headers. The framework packages
+select a package-local CUDA scope using GCC 10.5.0 from the **same pinned
+historical Nixpkgs input** as the existing GCC 11 compiler. It uses current
+Nixpkgs libc/binutils and the standard CUDA backend's modern libstdc++
+runtime mechanism. The already tested CUDA library versions and SM 5.3
+flags are unchanged.
+
+## Building
+
+From the repository on an ARM64 Nix system (or a build host with ARM64
+user-mode emulation):
+
+```sh
+nix build .#nano-opencv-cuda-check
+nix build .#nano-onnxruntime-cuda-check
+```
+
+The C++ acceptance programs require the actual Nano GPU; they are not
+run in the emulator. The ONNX test requires the numerical result to match
+and the runtime profile to show the arithmetic operator was assigned to
+CUDAExecutionProvider. Merely detecting the existence of the GPU
+provider or receiving a CPU fallback result is not considered a pass.
+
+The NixOS package-set attributes are also available under
+`pkgs.nvidia-jetpack.frameworks`: `opencv`, `legacy`, `opencvTest`,
+and `onnxTest`. No world-wide framework-version or compiler override is
+performed.

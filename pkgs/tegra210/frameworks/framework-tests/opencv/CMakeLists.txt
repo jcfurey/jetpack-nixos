@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(nano_opencv_cuda_check LANGUAGES CXX)
+find_package(OpenCV 4.13 REQUIRED COMPONENTS core cudaarithm)
+add_executable(nano-opencv-cuda-check check.cpp)
+target_link_libraries(nano-opencv-cuda-check PRIVATE opencv_core opencv_cudaarithm)
+install(TARGETS nano-opencv-cuda-check)

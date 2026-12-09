@@ -28,6 +28,8 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | Automatic source-built kernel and matching T210 TPG | PASS; source-built generations 12–14 booted, 1,101 signatures verified, matching TPG staged |
 | Source-built Kbuild SDK and external kernel modules | PASS; x86_64 and ARM64 SDK builds, matching AArch64 module CRCs, normal on-board load/unload in generation 13 |
 | Standard Nixpkgs CUDA 11.4 packages | PASS; unmodified Nixpkgs SAXPY and PyCUDA, CMake math and NVRTC tests on hardware (opt-in package-set-wide CUDA) |
+| Optional OpenCV 4.13.0 numeric CUDA subset | PASS; CMake consumer, GPU matrix addition and multiplication |
+| Optional ONNX Runtime 1.12.1 CUDA provider | Experimental; hardware test pending |
 
 Electrical protection alarms were observed with host-USB power. After switching to regulated 5 V barrel power, the desktop closure transfer, activation, HDMI greeter and short DPMS cycle recorded no OC alarms. This is not a sustained load guarantee. The source-built integrated main-module baseline is now boot-tested and the default generation is 14 (clean headless, with no test module installed), with the previous source-built generation 12, earlier integrated bundle generation 11 and standalone generation 7 retained for rollback. The separate earlier sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
 
@@ -45,6 +47,7 @@ The separate image flake remains available for baseline/fallback builds.
 
 ## Layout
 
+- [frameworks.md](frameworks.md): optional CUDA-compatible numeric OpenCV and legacy ONNX Runtime packages.
 - [cuda.md](cuda.md): standard Nixpkgs CUDA 11.4 package scope, setup hooks, application examples and compatibility limits.
 - [port/](port/README.md): pinned source build for the kernel, in-tree modules, both reference B01 device trees and matching optional TPG module.
 - [image/](image/README.md): NixOS root filesystem flake, legacy ext4 image assembly, board firmware, CUDA, inference, graphics and multimedia packages, and executable correctness tests.

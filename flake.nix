@@ -2,7 +2,7 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
 
-    # Used only by the tested Tegra210 CUDA 11.4 compiler wrapper.
+    # Used only by the Tegra210 CUDA 11.4 compiler wrappers.
     nanoCuda11Compiler.url = "github:NixOS/nixpkgs/50ab793786d9de88ee30ec4e4c24fb4236fc2674";
 
     cuda-legacy = {
@@ -227,6 +227,7 @@
           pkgs = final;
           kernelBundleFor = nanoKernelBundleFor;
           cudaHostCC = (import nanoCuda11Compiler { system = final.stdenv.hostPlatform.system; }).gcc11;
+          cudaHostCC10 = (import nanoCuda11Compiler { system = final.stdenv.hostPlatform.system; }).gcc10;
         };
         nvidia-jetpack = final.nvidia-jetpack-nano;
       }) (import ./pkgs/tegra210/cuda-overlay.nix);
@@ -280,6 +281,10 @@
           nano-cuda-saxpy = nanoPkgs.cudaPackages.saxpy;
           nano-cuda-scope-check = nanoPkgs.callPackage ./pkgs/tegra210/cuda-scope-check { };
           nano-pycuda-check = nanoPkgs.callPackage ./pkgs/tegra210/pycuda-check.nix { };
+          nano-opencv-cuda-numeric = nanoJetpack.frameworks.opencv;
+          nano-opencv-cuda-check = nanoJetpack.frameworks.opencvTest;
+          nano-onnxruntime-cuda-legacy = nanoJetpack.frameworks.legacy;
+          nano-onnxruntime-cuda-check = nanoJetpack.frameworks.onnxTest;
           nano-cuda-scoped-toolkit = nanoPkgs.cudaPackages.cudatoolkit;
           nano-cuda11-driver = nanoJetpack.cuda11.driver;
           nano-cuda11-toolkit = nanoJetpack.cuda11.toolkit;

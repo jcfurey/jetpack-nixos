@@ -90,6 +90,11 @@ assert cudaScope.backendStdenv.cudaCapabilities == [ "5.3" ] && !cudaScope.backe
 assert cudaScope.flags.cmakeCudaArchitecturesString == "53";
 assert lib.versions.major cudaScope.backendStdenv.cc.version == "11";
 assert cudaScope.cuda_compat == null;
+# The framework fallback is isolated from the board-wide CUDA scope.
+assert lib.versions.major nativePkgs.nvidia-jetpack.frameworks.opencvRaw.stdenv.cc.version == "10";
+assert lib.versions.major nativePkgs.nvidia-jetpack.frameworks.legacy.stdenv.cc.version == "10";
+assert lib.hasSuffix ".drv" self.packages.aarch64-linux.nano-opencv-cuda-check.drvPath;
+assert lib.hasSuffix ".drv" self.packages.aarch64-linux.nano-onnxruntime-cuda-check.drvPath;
 assert cudaScope.cuda_nvcc.drvPath == nativePkgs.cudaPackages_11_4.cuda_nvcc.drvPath;
 assert cudaScope.cuda_nvcc.drvPath == nativePkgs.nvidia-jetpack.cudaPackages.cuda_nvcc.drvPath;
 assert cudaScope.saxpy.drvPath == self.packages.aarch64-linux.nano-cuda-saxpy.drvPath;

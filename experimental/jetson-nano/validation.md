@@ -394,3 +394,39 @@ taint 0, zero OC alarms, CPU/GPU 35/33.5 C and 44 GiB free. The optional
 application config and PyCUDA checker are retained with dedicated GC
 roots. No reboot, kernel changes, firmware writes or power-limit changes
 were performed.
+
+
+## Optional CUDA framework compatibility (2026-12-09)
+
+OpenCV 4.13.0 was built using the pinned Nixpkgs package and the
+Nano CUDA 11.4 scope, with only core, cudev and cudaarithm enabled.
+Both the OpenCV and legacy ONNX Runtime builds exposed a CUDA 11.4
+NVCC parser error with GCC 11.5's std::function declarations. A
+separate, package-local GCC 10.5 compiler from the same pinned
+historical Nixpkgs input passed the isolated CUDA/std::function
+compiler probe. The standard Nano GCC 11 CUDA scope is unchanged.
+
+OpenCV's initial device probe required an explicit driver search
+path because the CUDA runtime is statically linked into the shared
+library. The corrected package includes the normal NixOS driver
+RUNPATH on the shared libraries and redirects its CMake and
+pkg-config metadata to the corrected outputs. An independent
+standard CMake consumer builds and dynamically links the corrected
+libraries. With LD_LIBRARY_PATH, CUDA_HOME and CUDA_PATH unset,
+the on-device checker reported OpenCV 4.13.0, NVIDIA Tegra X1,
+SM 5.3, OPENCV_CUDA_ADD=PASS and OPENCV_CUDA_GEMM=PASS. The
+imported runtime closure was verified and contains no host compiler
+or CUDA compiler/toolkit.
+
+The current ONNX Runtime CUDA package requires newer dependencies,
+so a separate source-pinned 1.12.1 C++ package is provided for the
+CUDA 11.4/cuDNN 8 stack. Completion of its CUDA provider build and
+the synthetic single-node Add graph's numerical and actual-GPU
+execution-provider validation remain pending. These optional
+variants do not override global framework or compiler versions.
+
+The Nano module evaluation check and all six existing Xavier,
+Orin and Thor baseline evaluations pass; the headless generation-14
+derivation is unchanged. OpenCV's acceptance closure is imported
+and retained with a dedicated GC root, without activating or
+rebooting the system.
