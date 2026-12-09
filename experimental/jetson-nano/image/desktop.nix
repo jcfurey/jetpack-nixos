@@ -83,15 +83,26 @@ let
       fi
       if [ "$EUID" -eq 0 ]; then exit 1; fi
       for cmd in xfce4-session xfwm4 xfce4-panel xfdesktop; do
-        # Nix wraps GTK executables; comm is truncated by Linux to 15 chars.
-        # Match the complete argv path, not a generic substring or root process.
-        pgrep -u "$UID" -f "(^|[[:space:]])/nix/store/[^[:space:]]+/bin/\.?$cmd(-wrapped)?([[:space:]]|$)" >/dev/null
+        # Nix wraps GTK executables. Linux comm is truncated, and a wrapped
+        # program may set argv[0] to just its basename. Inspect the actual
+        # executable of processes belonging to this user instead.
+        found=0
+        while IFS= read -r pid; do
+          exe=$(readlink "/proc/$pid/exe" 2>/dev/null || true)
+          case "$exe" in
+            /nix/store/*/bin/"$cmd"|/nix/store/*/bin/."$cmd"-wrapped) found=1; break ;;
+          esac
+        done < <(pgrep -u "$UID" .)
+        if [ "$found" -ne 1 ]; then
+          echo "Missing desktop process: $cmd" >&2
+          exit 1
+        fi
         echo "DESKTOP_PROCESS=$cmd"
       done
       xrandr --query
       # List only device names and IDs: do not record typed or pointer input.
       xinput list
-      xprop -root _NET_SUPPORTING_WM_CHECK
+      xprop -root _NET_SUPPORTING_WM_CHECK | grep -E 'window id # 0x[1-9a-fA-F][0-9a-fA-F]*'
       echo XFCE_SESSION_CHECK=PASS
     '';
   };

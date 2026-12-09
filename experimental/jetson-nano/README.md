@@ -21,7 +21,7 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | R35 Argus provider / no-sensor enumeration | PASS in optional test configuration; capture pending |
 | Native X11 GLX/EGL windows and Vulkan Xlib swapchain | PASS (isolated ABI-compatible Xorg; headless) |
 | Connected HDMI mode setting, X11 presentation at 1080p60 | PASS (EDID, active hardware mode and window readback) |
-| Optional Xfce/LightDM desktop and ABI-compatible input | Virtual Xfce session and hardware HDMI greeter PASS; physical user login/USB input pending |
+| Optional Xfce/LightDM desktop and ABI-compatible input | Hardware Xfce session (SSH-authenticated) and HDMI greeter PASS; physical user login/USB input pending |
 | HDMI DPMS blank/wake | PASS (short greeter cycle) |
 | Wayland, physical CSI sensors / Bayer / ISP | Not yet validated |
 | Full integration into upstream jetpack-nixos modules | Pending |

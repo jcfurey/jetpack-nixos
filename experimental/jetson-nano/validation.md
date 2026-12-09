@@ -178,3 +178,24 @@ The first physical LightDM attempt was active on D-Bus but never launched Xorg: 
 The greeter log includes a denied NvMap access warning (the dedicated greeter account has no privileged video group); its GTK UI proceeded and the greeter connected. No device permissions were broadened to remove that warning. The existing NVIDIA error-handler warning remains. Actual human login, a hardware Xfce session and USB keyboard/mouse interaction remain pending. This test verifies the hardware-backed display stack and greeter process, not optical output measured by an external instrument. The short no-alarm interval is encouraging but does not establish adequate supply under sustained GPU load.
 
 The test ended with generation 7 again active (boot profile unchanged), no Xorg lock/socket or global XKB bind mount, system `running`, zero failed units, SSH/firewall/DHCP/USB gadget active, and 47 GiB free. At uptime 832 seconds there were still zero OC alarms during the boot and CPU/GPU were 35.5/33.5 C. The corrected optional desktop closure is retained by a dedicated GC root on the Nano, but is not the boot default.
+
+
+## Keyboard-free hardware Xfce session — 2026-12-09
+
+No USB keyboard or mouse was available. Rather than weaken the display-manager login or simulate a password, the already authenticated SSH user started a separate unprivileged, time-limited Xfce session on local Xorg :1/vt7 using the same desktop launcher, an ephemeral Xauthority file, a private D-Bus session and disposable home. LightDM remained stopped. The boot profile was unchanged, with timed rollback from the temporary desktop configuration.
+
+The first hardware session started all four Xfce processes but the checker falsely rejected them: wrapped programs on real NixOS use basename argv[0], unlike the previous QEMU container test. The final checker identifies the actual /proc/PID/exe of processes belonging to the current user, accepting the exact Nix store executable or its wrapped counterpart, and requires a nonzero EWMH window-manager property. The corrected checker and optional system were rebuilt and the delta imported/closure verified.
+
+The second trial passed:
+
+| Check | Result |
+|---|---|
+| Xfce 4.20 session, Xfwm4, panel and desktop | All running as jetson; real Xfwm4 EWMH window-manager property |
+| Physical HDMI and input enumeration | 1920x1080/60, gpio-keys via ABI-compatible libinput |
+| GLX native window while Xfce runs | NVIDIA Tegra X1; GLX 1.4, direct OpenGL 4.6; zero back-buffer/window mismatches, 16,384 pixels |
+| EGL/GLES native window while Xfce runs | NVIDIA Tegra X1; EGL 1.5/GLES 3.2; zero back-buffer/window mismatches, 16,384 pixels |
+| Vulkan Xlib presentation | PASS, 60-frame demo on NVIDIA Tegra X1 |
+| Local authentication | Unauthenticated client rejected; no TCP 6001 listener; private XKB namespace |
+| Power | Zero OC alarms; 34 C CPU and 32 C GPU following rendering |
+
+The bounded user service exited successfully. The isolated SSH-launched session logged keyring/sleep-inhibition and compositing-manager warnings; no privilege or device permissions were broadened, and compositor acceleration, session power policy and graphical PAM login are not established by this test. After stopping Xorg, all four desktop processes, X socket/lock and temporary authority/home files were gone. Generation 7 was restored, core services active, zero failed units, 47 GiB free. At 6,519 seconds of uptime there were zero OC events since boot. The final corrected candidate remains GC-rooted locally for the physical login and USB input tests.
