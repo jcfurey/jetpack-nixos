@@ -1,6 +1,6 @@
 # Experimental Jetson Nano P3450 B01 port
 
-This is a stand-alone bring-up for the **original Jetson Nano 4 GB developer kit** (P3450, module P3448-0000, carrier P3449 B01 with two CSI connectors, Tegra210 / Maxwell SM 5.3). It is not the Orin Nano, and it is not supported by NVIDIA's official JetPack 5 BSP. This branch does not modify upstream's Xavier, Orin or Thor packages, or register T210 as a supported board in the upstream modules yet.
+This is the experimental port for the **original Jetson Nano 4 GB developer kit** (P3450, module P3448-0000, carrier P3449 B01 with two CSI connectors, Tegra210 / Maxwell SM 5.3). It is not the Orin Nano, and it is not supported by NVIDIA's official JetPack 5 BSP. The fork now selects a dedicated Tegra210 backend through the main NixOS module without changing the existing Xavier, Orin or Thor package sets. The standalone image flake remains as a fallback.
 
 The port pairs the reference project's patched R35.6.0 downstream Linux 5.10.216 kernel and R35.6.5 compute userspace with the existing R32.7.6 (JetPack 4.6.6) boot firmware and board firmware. NixOS 26.05 is pinned independently of the legacy GCC 11 toolchain needed by CUDA 11.4.
 
@@ -24,9 +24,9 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | Optional Xfce/LightDM desktop and ABI-compatible input | Hardware Xfce session (SSH-authenticated) and HDMI greeter PASS; physical user login/USB input pending |
 | HDMI DPMS blank/wake | PASS (short greeter cycle) |
 | Wayland, physical CSI sensors / Bayer / ISP | Not yet validated |
-| Main jetpack-nixos module/backend selection | Integrated in this fork; headless hardware regression PASS; optional variants built/staged |
+| Main jetpack-nixos module/backend selection | Integrated and boot-tested (generation 11); headless hardware regression PASS; optional variants built/staged |
 
-Electrical protection alarms were observed with host-USB power. After switching to regulated 5 V barrel power, the desktop closure transfer, activation, HDMI greeter and short DPMS cycle recorded no OC alarms. This is not a sustained load guarantee. The known-good default multimedia generation is generation 7; the separate sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
+Electrical protection alarms were observed with host-USB power. After switching to regulated 5 V barrel power, the desktop closure transfer, activation, HDMI greeter and short DPMS cycle recorded no OC alarms. This is not a sustained load guarantee. The integrated main-module baseline is now boot-tested and the default generation is 11, with the known-good standalone generation 7 retained for rollback. The separate earlier sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
 
 ## Main module entrypoint
 

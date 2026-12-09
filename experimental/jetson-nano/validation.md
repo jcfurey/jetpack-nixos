@@ -218,3 +218,21 @@ The root flake now recognizes `som = "nano"` as Tegra210/SM 5.3 (distinct from O
 Transferred a checked 13-path (3.3 MiB compressed) delta to the physical Nano and temporarily enabled the main-module base via `switch-to-configuration test`, with an automatic rollback timer and generation 7 still the boot default. SSH, legacy firewall, interface-local DHCP and USB gadget units were identical to generation 7. The following tests passed as the ordinary user: CUDA driver/runtime, nvcc-generated SM 5.3 kernel, cuBLAS/cuDNN, EGL headless, Vulkan compute and offscreen graphics; all four TensorRT FP32/FP16-enabled build/reload outputs; the full R35 VIC, H.264/H.265 NVDEC/NVENC and JPEG suite, including the exact target-version H.264 correction and SlowPreset inter-frame check. No overcurrent alarms occurred; the system was running with zero failed units before and after restoration of generation 7.
 
 All three integrated closures are retained on the board by dedicated GC roots (base, desktop and TPG); the two optional integrated variants were imported as a 29-path (6.7 MiB compressed) delta and closure-verified, not activated or reboot-tested separately. The rootfs image passed read-only inspection on the host only. No SD reflash, firmware writes, boot-profile change or new power limit. At 8,064 seconds of barrel-powered uptime there were zero OC alarms and 47 GiB free on the card. Physical graphical login/USB input, real CSI sensors, HDMI audio, a conventional source-built kernel development package, general Nixpkgs CUDA support and a separate boot test of the integrated generation remain follow-on work.
+
+
+## Integrated generation 11 boot acceptance — 2026-12-09
+
+Registered the previously tested main-module base as NixOS generation 11, retaining generation 7 (and earlier entries) in extlinux. Backed up the prior extlinux configuration and verified the new default entry points at the integrated init, the generation-7 rollback entry still points at its original init, and kernel/DTB/initrd/boot parameters are unchanged. Rebooted through the existing stock boot chain; a new boot ID and matching `/run/booted-system`, `/run/current-system` and system profile confirmed a real boot of the integrated candidate. No SD reflash, QSPI writes or firmware changes.
+
+On the actual fresh boot, Linux 5.10.216-tegra reported the original P3449/P3448 Tegra210 device, the system reached `running` and SSH/legacy firewall/interface-local DHCP/USB ECM all started automatically. Ten GPU, multimedia and display character nodes were automatically mode 0660/video and read/write-accessible to the existing non-root video-group user. HDMI framebuffer 1920x1080 at 60 Hz; thermal-fan-est mode enabled.
+
+| Post-reboot hardware regression | Result |
+|---|---|
+| CUDA driver/runtime, native nvcc SM 5.3, cuBLAS/cuDNN | PASS |
+| Headless EGL, Vulkan compute and 4,096-pixel graphics render | PASS |
+| TensorRT FP32 and FP16-enabled engine build and reload | All four expected outputs PASS; worst scaled error 8.42e-7 |
+| R35 VIC, H.264/H.265 NVDEC/NVENC, JPEG | All six PASS; verified H.264 High/SlowPreset inter-frame output |
+| System health | Generation 11 default, zero failed units, 47 GiB free |
+| Electrical status | Zero OC alarms at 343 s uptime; CPU/GPU 36/33.5 C after tests |
+
+A private deployment flake locked to the published main-module implementation commit was evaluated from the host; all three base/desktop/TPG toplevel derivations exactly match the built/imported candidates. The root-only source directory was saved separately on the Nano with its existing authentication inputs and checksum-verified kernel/TPG bundles, preserving the prior standalone source. No private material is included in this repository. The optional integrated desktop and TPG closures remain staged, not separately reboot-tested on the integrated version. **Generation 11 is now the known-good headless default**; actual graphical user login, USB keyboard/mouse, real CSI sensors and HDMI audio remain separate milestones.
