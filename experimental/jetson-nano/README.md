@@ -21,11 +21,12 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | R35 Argus provider / no-sensor enumeration | PASS in optional test configuration; capture pending |
 | Native X11 GLX/EGL windows and Vulkan Xlib swapchain | PASS (isolated ABI-compatible Xorg; headless) |
 | Connected HDMI mode setting, X11 presentation at 1080p60 | PASS (EDID, active hardware mode and window readback) |
-| Optional Xfce/LightDM desktop and ABI-compatible input | Built; virtual Xfce session PASS; physical login/input pending |
+| Optional Xfce/LightDM desktop and ABI-compatible input | Virtual Xfce session and hardware HDMI greeter PASS; physical user login/USB input pending |
+| HDMI DPMS blank/wake | PASS (short greeter cycle) |
 | Wayland, physical CSI sensors / Bayer / ISP | Not yet validated |
 | Full integration into upstream jetpack-nixos modules | Pending |
 
-An electrical protection alarm has been observed with host-USB power; use a suitable external supply before prolonged desktop/GPU load. The known-good default multimedia generation is generation 7; the separate sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
+Electrical protection alarms were observed with host-USB power. After switching to regulated 5 V barrel power, the desktop closure transfer, activation, HDMI greeter and short DPMS cycle recorded no OC alarms. This is not a sustained load guarantee. The known-good default multimedia generation is generation 7; the separate sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
 
 ## Layout
 

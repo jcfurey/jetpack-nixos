@@ -156,3 +156,25 @@ The desktop work was therefore carried out in the host build container, not by r
 A separate ARM64 host-container smoke test ran the packaged Xfce session as a disposable non-root user on an authenticated Xvfb display (1280x720), with the generated NixOS session D-Bus configuration. The session manager, window manager, panel and desktop process all started, the root window exposed the EWMH window-manager property, and the final packaged `nano-desktop-check` passed. This was a software virtual X server, not the Tegra Xorg launcher, physical display, LightDM/PAM login or DPMS validation. The final candidate needs 446 additional store paths (about 2.00 GiB uncompressed NAR size) relative to generation 7. The four independently exported desktop/power package derivations evaluate from the sanitized source.
 
 Physical input and graphical-login testing remain pending: no keyboard or mouse was attached and electrical alarms remained present. The desktop system closure was built on the host but not imported/activated on the Nano. Only the small read-only power-status package was imported and exercised. Prior hardware results remain correctness observations, not sustained performance guarantees under this power arrangement.
+
+
+## Barrel-power and HDMI login greeter follow-up — 2026-12-09
+
+The original B01 was restarted using the user-confirmed regulated 5 V barrel supply and J48 power selection, with micro-USB retained for networking. Generation 7 booted normally. The optional desktop closure was imported over the USB link after checking the compressed archive SHA256 and confirming the baseline and imported store closures exactly matched the host. The boot profile remained generation 7 and an automatic timed rollback was scheduled for each temporary `switch-to-configuration test` activation.
+
+The first physical LightDM attempt was active on D-Bus but never launched Xorg: logind reported `CanGraphical=no` despite the legacy tegradc fb0. The optional desktop module now uses LightDM's documented `logind-check-graphical = false` override. This does not disable logind or change its seat/device access policy. Only the LightDM configuration and system outputs changed. The corrected candidate built and imported successfully.
+
+| Hardware check | Result |
+|---|---|
+| LightDM 1.32.0 / GTK greeter 2.0.9 | PASS; greeter connected, ordinary PAM password prompt requested for jetson, no user-login attempt |
+| logind session | PASS; active X11 greeter on seat0 |
+| R35.6.5 NVIDIA DDX and GLX | PASS; actual mapped libraries and HDMI-0 active at 1920x1080/60 |
+| ABI-compatible libinput | PASS; Xorg ABI 24.1 driver, mapped libinput 1.31.3; gpio-keys enumerated via XInput |
+| Local authenticated X11 | PASS; authenticated xdpyinfo, unauthenticated client rejected, TCP 6000 listener absent |
+| Private XKB bind mount | PASS; separate Xorg mount namespace, read-only /usr/bin bind only there |
+| Short DPMS cycle | PASS; On -> Off (4 s) -> On; tegradc powerdown/unblank and pixel clock 148.5 MHz restored |
+| OC alarms | Zero throughout transfer, temporary activation, greeter and DPMS cycle |
+
+The greeter log includes a denied NvMap access warning (the dedicated greeter account has no privileged video group); its GTK UI proceeded and the greeter connected. No device permissions were broadened to remove that warning. The existing NVIDIA error-handler warning remains. Actual human login, a hardware Xfce session and USB keyboard/mouse interaction remain pending. This test verifies the hardware-backed display stack and greeter process, not optical output measured by an external instrument. The short no-alarm interval is encouraging but does not establish adequate supply under sustained GPU load.
+
+The test ended with generation 7 again active (boot profile unchanged), no Xorg lock/socket or global XKB bind mount, system `running`, zero failed units, SSH/firewall/DHCP/USB gadget active, and 47 GiB free. At uptime 832 seconds there were still zero OC alarms during the boot and CPU/GPU were 35.5/33.5 C. The corrected optional desktop closure is retained by a dedicated GC root on the Nano, but is not the boot default.

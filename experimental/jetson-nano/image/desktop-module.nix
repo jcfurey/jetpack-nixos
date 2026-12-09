@@ -18,7 +18,14 @@ in {
       # LightDM session wrapper, rather than a custom login or autologin.
       xserverBin = lib.mkForce "${desktop.launcher}/bin/nano-xorg-desktop";
       xserverArgs = lib.mkForce [];
-      lightdm.enable = true;
+      lightdm = {
+        enable = true;
+        # Tegra210's legacy tegradc framebuffer is a real graphical output,
+        # but logind does not mark it master-of-seat (no DRM card). Allow
+        # LightDM to start on seat0 even with CanGraphical=no. Keep logind,
+        # normal seat/input management, PAM and Xauthority enabled.
+        extraConfig = "logind-check-graphical = false";
+      };
     };
     desktopManager.xfce = {
       enable = true;
