@@ -46,6 +46,8 @@ nativePkgs.stdenvNoCC.mkDerivation {
     ${populateImageCommands}
     )
 
+    export LC_ALL=C
+    export E2FSPROGS_FAKE_TIME=315532800
     echo "Preparing store paths for image..."
 
     # Create nix/store before copying path
@@ -64,6 +66,11 @@ nativePkgs.stdenvNoCC.mkDerivation {
     # Also include a manifest of the closures in a format suitable for nix-store --load-db
     cp ${sdClosureInfo}/registration ./rootImage/nix-path-registration
 
+    # Normalize copied file/directory timestamps and the ext4 directory
+    # hash seed. Otherwise even the same Nix closure can have different
+    # rootfs bytes. NAR identity is unaffected by mtime.
+    find ./rootImage -exec touch -h -d @315532800 {} +
+
     # Make a crude approximation of the size of the target image.
     # If the script starts failing, increase the fudge factors here.
     numInodes=$(find ./rootImage | wc -l)
@@ -81,14 +88,13 @@ nativePkgs.stdenvNoCC.mkDerivation {
 
     truncate -s $bytes $img
 
-    faketime -f "1970-01-01 00:00:01" fakeroot mkfs.ext4 -O none,has_journal,ext_attr,resize_inode,dir_index,filetype,extent,flex_bg,sparse_super,large_file,huge_file,uninit_bg,dir_nlink,extra_isize -L ${volumeLabel} -U ${uuid} -d ./rootImage $img
+    faketime -f "1970-01-01 00:00:01" fakeroot mkfs.ext4 -O none,has_journal,ext_attr,resize_inode,dir_index,filetype,extent,flex_bg,sparse_super,large_file,huge_file,uninit_bg,dir_nlink,extra_isize -L ${volumeLabel} -U ${uuid} -E hash_seed=${uuid} -d ./rootImage $img
 
     export EXT2FS_NO_MTAB_OK=yes
     # I have ended up with corrupted images sometimes, I suspect that happens when the build machine's disk gets full during the build.
     if ! fsck.ext4 -n -f $img; then
       echo "--- Fsck failed for EXT4 image of $bytes bytes (numInodes=$numInodes, numDataBlocks=$numDataBlocks) ---"
-      cat errorlog
-      return 1
+      exit 1
     fi
 
     # We may want to shrink the file system and resize the image to

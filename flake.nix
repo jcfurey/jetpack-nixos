@@ -202,6 +202,10 @@
         nanoOverlay = self.overlays.nano;
       };
       nixosModules.nanoSDImage = import ./modules/nano-sd-image.nix;
+      templates.nano-b01 = {
+        path = ./templates/nano-b01;
+        description = "Private source-built original Jetson Nano B01 legacy SD image";
+      };
 
       lib = {
         # `{ overlays, config }` for instantiating the Nixpkgs that a JetPack
@@ -296,6 +300,7 @@
           nano-wayland-platforms = nanoJetpack.wayland.platforms;
           nano-wayland-compositor = nanoJetpack.wayland.weston;
           nano-wayland-tools = nanoJetpack.wayland.tools;
+          nano-acceptance = nanoJetpack.acceptance;
           nano-cuda-scoped-toolkit = nanoPkgs.cudaPackages.cudatoolkit;
           nano-cuda11-driver = nanoJetpack.cuda11.driver;
           nano-cuda11-toolkit = nanoJetpack.cuda11.toolkit;
@@ -343,6 +348,7 @@
         '';
         otaUtils = self.legacyPackages.${system}.nvidia-jetpack5.tests.ota-utils;
         nanoModule = import ./tests/nano-module.nix { inherit self nixpkgs pkgs; };
+        nanoImageAssembly = import ./tests/nano-image-assembly.nix { inherit pkgs; };
       });
 
       formatter = forAllSystems ({ pkgs, ... }: import ./treefmt.nix pkgs);

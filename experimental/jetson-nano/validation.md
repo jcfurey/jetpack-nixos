@@ -534,3 +534,50 @@ Final board state: generation 16 active/default, running,
 zero failed units, taint 0, zero OC alarms, CPU/GPU
 33.5/31.5 C, 43 GiB free. Generation 14 remains the known-good
 headless rollback.
+
+
+## Reproducible source-built full installer (2026-12-10)
+
+The main flake's private `nano-b01` installer template requires only
+the user's local SSH public key, unique password hash and separately
+obtained reference boot archive. The source kernel is an automatic
+pinned build input; no copied kernel bundle or host-specific path is
+required. Its full variant selects the previously tested UDRM/Wayland
+configuration and optional arithmetic, graphics, multimedia and
+Python acceptance packages. The headless base remains unchanged.
+
+The optional `nanoSDCardImage` Nix derivation verifies the fixed
+compressed reference archive hash, extracts its stock boot partitions,
+and creates a regular GPT image with a new legacy-compatible APP
+filesystem. Both the compact image (12.06 GB) and exact-capacity
+62,277,025,792-byte card image built successfully. The full APP
+filesystem is about 9.90 GB; all 923 expected Nix closure paths and
+the registration bytes match, and the kernel, initrd and selected
+B01 DTB match the NixOS system's exact boot files. All 13 stock boot
+partition bytes and GUIDs, APP start/GUID, GPT consistency, and rootfs
+bytes are verified. A JSON manifest records these hashes and complete
+image length/SHA-256. No device writes occur during the build. The
+rootfs creator also normalizes timestamps and directory hash seed
+while retaining the established legacy ext4 feature set.
+
+The synthetic CI check built two byte-identical regular disk images
+from the same rootfs and template and correctly rejected existing
+output paths, dangling symlinks, insufficient capacity, mismatched
+closure/registration and a wrong stock APP GUID. It needs neither
+a Nano nor proprietary firmware. The Nano evaluation check passed,
+the original headless system derivation is unchanged, and all six
+Xavier/Orin/Thor regression evaluations are unchanged.
+
+The new `nano-acceptance --full` sequential runner passed all 17
+tests on the original generation-16 system, including native CUDA
+compiler/NVRTC, cuBLAS/cuDNN/TensorRT, EGL/Vulkan, standard CUDA
+scope, synthetic video, PyCUDA, C++ framework checks, the three
+native NumPy cases and combined Python framework execution.
+Preflight and postflight system checks passed. The suite requires
+an ordinary video-group user and never starts a compositor or
+requires root, firmware or boot changes.
+
+Fresh boot of the complete image is a separate hardware test;
+the offline image verification is not a claim of completed fresh
+boot acceptance. Build outputs include private local credentials
+and are not distributed publicly.

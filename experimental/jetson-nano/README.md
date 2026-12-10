@@ -32,6 +32,8 @@ Validated on physical P3450 B01 hardware, including a full reboot of the install
 | Optional OpenCV 4.13.0 numeric CUDA subset | PASS; CMake consumer, GPU matrix addition and multiplication |
 | Optional ONNX Runtime 1.12.1 CUDA provider | PASS; source-built legacy C++ library and single-node Add test with GPU execution-provider profile |
 | Optional Python 3.12 framework bindings | PASS; cv2 CUDA Add/GEMM and ONNX Runtime CUDA Add/profile in the same Python interpreter |
+| Complete private installer image | PASS offline; source-built full profile, exact store/boot/GPT verification; fresh-boot test pending |
+| Consolidated hardware acceptance | PASS; all 17 checks on the existing installation, plus pre/post system health |
 
 Electrical protection alarms were observed with host-USB power. After switching to regulated 5 V barrel power, the desktop closure transfer, activation, HDMI greeter and short DPMS cycle recorded no OC alarms. This is not a sustained load guarantee. The source-built integrated main-module baseline is now boot-tested and the tested headless generation 14 is retained for rollback. Generation 15 booted the optional DRM bridge, and generation 16 is the active/default configuration with the corrected, manually started Wayland tools and identical boot files. Earlier source-built generation 12, integrated bundle generation 11 and standalone generation 7 are also retained. The separate earlier sensorless camera configuration has also been boot-tested. Previous boot generations were retained and the system settled at `running` with zero failed units. See [hardware validation](validation.md) for the test record.
 
@@ -49,6 +51,7 @@ The separate image flake remains available for baseline/fallback builds.
 
 ## Layout
 
+- [Private installer template](../../templates/nano-b01/README.md): source-built host configuration and complete regular-file SD image.
 - [wayland.md](wayland.md): opt-in Tegra UDRM bridge and isolated hardware Weston/EGL test.
 - [frameworks.md](frameworks.md): optional CUDA-compatible numeric OpenCV and legacy ONNX Runtime packages.
 - [cuda.md](cuda.md): standard Nixpkgs CUDA 11.4 package scope, setup hooks, application examples and compatibility limits.

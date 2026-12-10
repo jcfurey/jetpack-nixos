@@ -29,6 +29,19 @@ let
   usb = mk [{ hardware.nvidia-jetpack.nano.usbGadget.enable = true; }];
   tpg = mk [{ hardware.nvidia-jetpack.nano.sensorlessCamera = { enable = true; tpgBundle = kernelBundle; }; }];
   image = mk [ self.nixosModules.nanoSDImage ];
+  # Evaluation only: a real image requires the licensed, SHA-pinned archive.
+  dummyTemplate = pkgs.writeText "nano-test-boot-template" "not a boot image";
+  completeImage = mk [
+    self.nixosModules.nanoSDImage
+    {
+      hardware.nvidia-jetpack.nano = {
+        rootPartUUID = lib.mkForce "409da956-d31e-4ef8-bc96-64d6d61c991a";
+        sdCard.bootTemplate = dummyTemplate;
+        acceptance.enable = true;
+        wayland.enable = true;
+      };
+    }
+  ];
   sourceSelector = {
     hardware.nvidia-jetpack.nano = {
       kernelBundle = lib.mkForce null;
@@ -97,6 +110,19 @@ assert lib.versions.major nativePkgs.nvidia-jetpack.frameworks.legacy.stdenv.cc.
 assert lib.hasSuffix ".drv" self.packages.aarch64-linux.nano-opencv-cuda-check.drvPath;
 assert lib.hasSuffix ".drv" self.packages.aarch64-linux.nano-onnxruntime-cuda-check.drvPath;
 assert !baseConfig.hardware.nvidia-jetpack.nano.wayland.enable;
+assert !baseConfig.hardware.nvidia-jetpack.nano.acceptance.enable;
+assert !(image.config.system.build ? nanoSDCardImage);
+assert safe completeImage.config;
+assert lib.hasSuffix ".drv" completeImage.config.system.build.nanoSDCardImage.drvPath;
+assert lib.hasSuffix ".drv" self.packages.aarch64-linux.nano-acceptance.drvPath;
+assert lib.any (p: p.drvPath == nativePkgs.nvidia-jetpack.acceptance.drvPath) completeImage.config.environment.systemPackages;
+assert bad [ self.nixosModules.nanoSDImage { hardware.nvidia-jetpack.nano.sdCard.bootTemplate = dummyTemplate; } ];
+assert bad [ self.nixosModules.nanoSDImage {
+  hardware.nvidia-jetpack.nano = {
+    rootPartUUID = lib.mkForce "409da956-d31e-4ef8-bc96-64d6d61c991a";
+    sdCard = { bootTemplate = dummyTemplate; diskBytes = 12345; };
+  };
+} ];
 assert safe wayland.config && lib.elem "tegra-udrm" wayland.config.boot.kernelModules;
 assert !(lib.elem "tegra-udrm" baseConfig.boot.kernelModules);
 assert lib.any (o: o.name == "nano-tegra-udrm") wayland.config.hardware.deviceTree.overlays;

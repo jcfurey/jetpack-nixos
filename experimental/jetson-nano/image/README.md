@@ -1,4 +1,35 @@
-# P3450 B01 headless NixOS image and compute packages
+# P3450 B01 NixOS image and compute packages
+
+## Recommended: source-built main-flake installer
+
+Use the [private Nano installer template](../../../templates/nano-b01/README.md)
+to lock the main flake, provide your own SSH public key/password hash
+and supply the separately licensed, SHA-256-pinned compressed boot
+template. No local kernel bundle is necessary for either template
+profile.
+
+```sh
+mkdir nano-install && cd nano-install
+nix flake init -t github:jcfurey/jetpack-nixos/jetson-nano-p3450-port#nano-b01
+# Supply nano-port.pub, console-password.hash and nano26-2026.12.img.xz.
+nix flake lock "path:$PWD"
+nix build "path:$PWD#nixosConfigurations.nano-b01-full.config.system.build.nanoSDCardImage" -L
+```
+
+The output contains a complete regular `nano-b01-nixos.img`, validation
+log and JSON manifest. The assembler verifies the exact Nix closure
+paths, Nix database registration, extlinux boot files, GPT and all 13
+stock boot partition hashes, and compares the APP bytes with the Nix
+rootfs. The compact default provides 2 GiB beyond the rootfs; set
+`hardware.nvidia-jetpack.nano.sdCard.diskBytes` to a measured card
+capacity to prepare an exact-size image. The build never opens a block
+device. The new full profile adds the bounded Wayland tools,
+`nano-acceptance --full`, and `nano-python` (the isolated common Python
+environment). It does not start a desktop or camera daemon at boot.
+
+The older standalone flake instructions below remain available for
+reproducing the initial bring-up. The complete image's first-boot
+hardware acceptance is a separate test from the offline verification.
 
 The root flake now also exposes this backend through [the main original Nano module](../../../README.md#original-jetson-nano-experimental), with an automatic pinned source-built kernel (or explicit checked override) and optional `nixosModules.nanoSDImage` rootfs builder. The standalone image flake below remains a reproduction/fallback route.
 
@@ -50,7 +81,7 @@ Obtain the template and verify its checksum and license before use; decompress i
 python3 assemble-image.py nano26-2026.12.img "$(readlink -f result-rootfs)" nano-b01-nixos.img
 ```
 
-An optional final argument specifies the exact target card capacity in bytes so APP can span the full device. The assembler is deliberately restricted to regular files and refuses existing output or block device paths. It validates GPT layout, ext4 features, extlinux, boot partitions and rootfs bytes. The original successful initial boot used a separately validated 58 GiB microSD with stock firmware already on the Nano. The base image was written only to an explicitly confirmed spare card. **The current compute, graphics and multimedia-enabled system was deployed and reboot-tested through successive NixOS generations; a newly assembled all-in-one rootfs has not been flashed/tested from scratch.** Carefully verify hardware, firmware and the target card before doing any write.
+An optional final argument specifies the exact target card capacity in bytes so APP can span the full device. The assembler is deliberately restricted to regular files and refuses existing output or block device paths. It validates GPT layout, ext4 features, extlinux, boot partitions and rootfs bytes. The original successful initial boot used a separately validated 58 GiB microSD with stock firmware already on the Nano. The base image was written only to an explicitly confirmed spare card. **The new main-flake template assembles and verifies a full all-in-one image; see the current hardware validation record for fresh-boot acceptance.** Carefully verify hardware, firmware and the target card before doing any write.
 
 ## Installed tests
 

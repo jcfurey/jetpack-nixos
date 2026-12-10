@@ -1,0 +1,7 @@
+# Device-specific data and private image artifacts (do not share).
+/nano-port.pub
+/console-password.hash
+/nano26-2026.12.img.xz
+/result*
+/*.img
+/*.ext4
