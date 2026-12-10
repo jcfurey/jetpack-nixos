@@ -28,8 +28,9 @@ device. The new full profile adds the bounded Wayland tools,
 environment). It does not start a desktop or camera daemon at boot.
 
 The older standalone flake instructions below remain available for
-reproducing the initial bring-up. The complete image's first-boot
-hardware acceptance is a separate test from the offline verification.
+reproducing the initial bring-up. The complete exact-capacity full
+profile has also booted from a freshly written card and passed all 17
+non-root hardware acceptance checks; see the [validation record](../validation.md#fresh-full-profile-sd-boot-and-hardware-acceptance).
 
 The root flake now also exposes this backend through [the main original Nano module](../../../README.md#original-jetson-nano-experimental), with an automatic pinned source-built kernel (or explicit checked override) and optional `nixosModules.nanoSDImage` rootfs builder. The standalone image flake below remains a reproduction/fallback route.
 

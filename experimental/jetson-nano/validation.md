@@ -1,4 +1,4 @@
-# Hardware validation record — 2026-12-08 to 2026-12-09
+# Hardware validation record — 2026-12-08 to 2026-12-10
 
 These are the results obtained on an original Jetson Nano 4 GB P3450, B01. They are test results, not a claim of NVIDIA official support or exhaustive production qualification.
 
@@ -35,7 +35,7 @@ cuBLAS/cuDNN reference probes compare all small outputs and evenly spread sample
 
 Inference milestone boot status: NixOS generation 5, `systemctl is-system-running` = `running`, zero failed units, SSH/firewall/DHCP/USB gadget active, 4.6 GiB used and 51 GiB free on the 58 GiB APP partition. GPU temperature after the short tests was approximately 33.5 C.
 
-The validated system was installed through an initial SD card build and successive NixOS generation updates; a newly built all-in-one inference SD image has not been boot-tested. No QSPI, eFuses, or other boot firmware settings were modified. Previous generations remained available for rollback.
+At this milestone, the validated system had been installed through an initial SD card build and successive NixOS generation updates; a newly built all-in-one installer was boot-tested later (see the 2026-12-10 record below). No QSPI, eFuses, or other boot firmware settings were modified. Previous generations remained available for rollback.
 
 
 ## Headless graphics milestone — 2026-12-09
@@ -577,7 +577,46 @@ Preflight and postflight system checks passed. The suite requires
 an ordinary video-group user and never starts a compositor or
 requires root, firmware or boot changes.
 
-Fresh boot of the complete image is a separate hardware test;
-the offline image verification is not a claim of completed fresh
-boot acceptance. Build outputs include private local credentials
-and are not distributed publicly.
+Build outputs include private local credentials and are not
+distributed publicly. The separate hardware test follows.
+
+### Fresh full-profile SD boot and hardware acceptance
+
+The exact-capacity 62,277,025,792-byte image built from published
+source revision `aca611e77f7526fd7f7dcb2a7921e486ca8109f3` was
+written directly to the original, explicitly identified SD card.
+The source image had passed independent SHA-256 verification;
+the complete write finished successfully with a final device
+flush. A separate full-device readback was not performed. Stock
+QSPI/firmware settings were left untouched.
+
+On first boot, the stock legacy boot chain started the source-built
+Linux 5.10.216-tegra system and USB ECM/key-only SSH worked without
+manual target configuration. The current and booted system matched
+the image manifest; the NixOS system profile was generation 1,
+with 923 closure paths, the expected 121,606,111-sector APP
+partition, and approximately 47 GiB free. All three installed
+boot files (kernel, initrd, selected B01 DTB) matched the manifest
+SHA-256 values.
+
+| Fresh-install check | Result |
+|---|---|
+| CUDA driver, native compiler, NVRTC and math libraries | PASS (4/4) |
+| Inference SDK and TensorRT | PASS (2/2) |
+| Headless EGL, Vulkan compute and Vulkan rendering | PASS (3/3) |
+| Standard CUDA SAXPY and package scope | PASS (2/2) |
+| Synthetic VIC/NVDEC/NVENC/JPEG video | PASS |
+| PyCUDA, C++ OpenCV and C++ ONNX Runtime | PASS (3/3) |
+| Native NumPy and combined Python framework execution | PASS (2/2) |
+| System preflight and postflight | PASS |
+
+`nano-acceptance --full` reported `passed=17 failed=0` and exited
+zero. The board remained `running` with zero failed units, kernel
+taint 0, and zero logged OC alarms this boot. Final CPU/GPU
+temperatures were approximately 30/27.5 °C on barrel power.
+The full profile includes the opt-in Wayland tools; this particular
+fresh-install test did not start a compositor or exercise physical
+input, display presentation or a CSI sensor. The earlier standalone
+peripheral tests remain separate evidence. The fresh generation 1
+replaces the earlier installation, rather than depending on its
+previous NixOS generations.
